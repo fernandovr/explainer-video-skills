@@ -18,12 +18,16 @@ A camera keyframe contains:
       { at: 4.4, x: 760, y: 350, zoom: 1.06, rotation: 0 }
     ];
 
+    var stage = document.querySelector(".stage");
+    var world = document.querySelector(".world");
+    world.style.transformOrigin = "0 0";
+
     timeline.addRenderer(function (seconds) {
       var pose = CameraMotion.sampleCamera(cameraKeys, seconds);
-      document.querySelector(".world").style.transform = CameraMotion.cameraTransform(pose);
+      world.style.transform = CameraMotion.cameraTransform(pose, stage.clientWidth, stage.clientHeight);
     });
 
-Set transform-origin to the chosen camera viewport anchor and give the world layer a stable coordinate system. The returned transform translates the world opposite the focal-point position, then applies rotation and zoom. Verify the sign and origin using a simple calibration grid before animating detailed art.
+Set the world layer transform-origin to 0 0 and give the stage a stable coordinate system. Pass the stage's current width and height to cameraTransform; the helper translates the selected world-space focal point to the center of that viewport before applying rotation and zoom. Verify the framing with a simple calibration grid before animating detailed art.
 
 ## Camera and HUD separation
 
