@@ -25,7 +25,7 @@ Add CSS such as .motion-unit { display: inline-block; } and .motion-space { whit
 
 ## Draw-on SVG
 
-Call prepareDrawPath once after SVG layout, then animate strokeDashoffset from the returned length to zero. For a custom renderer, setDrawProgress(path, progress) derives the dash offset directly from supplied progress. Never increment a dash offset frame by frame.
+Call prepareDrawPath once after SVG layout, then animate strokeDashoffset from the returned length to zero. For a custom renderer, cache the measured length and call setDrawProgress(path, progress, measuredLength) so the path is not remeasured on every frame. Never increment a dash offset frame by frame.
 
 ## Procedural sketch
 
