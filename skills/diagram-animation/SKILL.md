@@ -1,7 +1,7 @@
 ---
 name: diagram-animation
 description: Use when the user asks to animate a diagram, flowchart, architecture map, sequence diagram, process, data chart, route or visual explanation step by step.
-version: 0.3.0
+version: 0.4.0
 ---
 
 # Diagram & Data Animation
@@ -23,8 +23,10 @@ Highlight the active element and keep surrounding context visible but quieter. H
 - Draw architecture, process and sequence diagrams with SVG.
 - Keep node positions, labels and edges in explicit data arrays.
 - Use stroke-dasharray / stroke-dashoffset for connector reveals.
+- Use Browser Motion Core's draw-progress helper for custom SVG renderers.
 - Use SVG markers for arrowheads and keep marker orientation consistent.
 - Use HTML text labels when they need responsive wrapping; use SVG text when coordinates must be tied to map geometry.
+- Use seeded rough paths only for an intentional hand-drawn visual treatment.
 - Use Canvas only for effects more efficient to draw there.
 - Avoid D3, Framer Motion, animation libraries and remote charting dependencies.
 
@@ -35,6 +37,10 @@ Highlight the active element and keep surrounding context visible but quieter. H
 - Count-ups: interpolate numeric values using the master timeline seconds.
 - Scatter plots: position points from data values; reveal labels only when useful.
 - Preserve exact data values. Never round or fabricate numbers silently.
+
+## Morphing and geometry
+
+A shape morph can communicate a real state change when the source and target outlines are compatible. Use sampled SVG paths only when their direction, start point and open/closed state match. Otherwise prefer a cut, mask reveal or crossfade.
 
 ## Timeline and seek
 
@@ -53,3 +59,4 @@ Include a ?t=N seek parameter and set window.__ready = true after fonts and loca
 ## Reference
 
 - references/diagram-and-chart-recipes.md — native SVG, CSS and JavaScript recipes for diagrams, connectors and charts.
+- Browser Motion Core references/procedural-motion-recipes.md — fixed-seed sketch geometry and compatible path morphs.
