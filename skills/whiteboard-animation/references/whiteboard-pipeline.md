@@ -1,6 +1,6 @@
 # Whiteboard Pipeline
 
-From raw idea to a finished scribe: converting artwork to drawable paths, authoring draw order, preparing handwriting and calibrating the marker hand.
+From raw idea to a finished scribe: converting artwork to drawable SVG, authoring draw order, preparing handwriting and reusing the standard marker hand.
 
 ## 1. Convert art to drawable SVG
 
@@ -24,13 +24,17 @@ From raw idea to a finished scribe: converting artwork to drawable paths, author
 - For fast title treatment, reveal live text with an SVG clip path.
 - Wait for local fonts to load before measuring text or capturing a frame.
 
-## 4. Marker hand asset
+## 4. Standard marker hand
 
-- Use one PNG/SVG hand holding a marker for the full piece.
-- Keep the nib at a known point in the asset coordinate system.
-- Calibrate the nib on a test path using screenshots at several timestamps.
-- Mirror only if necessary; recalibrate the nib after mirroring.
-- Keep the hand above the artwork and hide it during holds.
+Use the canonical assets/marker-hand.svg and assets/marker-hand.js supplied in this skill for every whiteboard video that uses a hand.
+
+- Do not redraw, regenerate or restyle the hand for each video.
+- Copy the same SVG asset into each standalone video project.
+- Keep its exact 400x470 canvas and nib anchor at (12, 10).
+- Use WhiteboardMarkerHand.position() so the nib follows the drawing path and the hand rotates to its tangent.
+- Keep the image proportions; adjust only its uniform scale.
+- Keep the group above the artwork and hide it during pen lifts and holds.
+- Capture a mid-stroke screenshot and check that the nib touches the leading edge of the visible line.
 
 ## 5. Pace to narration
 
