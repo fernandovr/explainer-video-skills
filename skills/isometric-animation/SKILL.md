@@ -139,7 +139,7 @@ Equal `position` components give the 30° iso view; `OrthographicCamera` keeps f
 
 ## Deliver & verify (standalone HTML)
 
-> **Packaged helper** (`scripts/`): `& "$SkillDir\scripts\seek-shot.ps1" ".\anim.html" 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\frame-0.png" ".\frame-1.5.png" ".\frame-3.png"` tiles them for one-glance review. See `the helper notes in the repository's scripts/README.md`.
+> **Packaged helper** (`scripts/`): `& "$SkillDir\scripts\seek-shot.ps1" ".\anim.html" 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\frame-0.png" ".\frame-1.5.png" ".\frame-3.png"` tiles them for one-glance review.
 
 For a self-contained iso scene (stack build, exploded diagram, drifting infographic) the deliverable is **one HTML file that opens directly in a browser** — no build step, no framework, no render pipeline. A single file is the right tier for web motion; reach for a bundler only when one file genuinely can't carry it. (If the scene is part of a rendered video, build it as a Remotion composition and verify with `remotion still` instead.)
 

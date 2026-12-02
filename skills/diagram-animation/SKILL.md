@@ -132,7 +132,7 @@ function countUp(el, to, dur = 1200) {
 
 ## Deliver & verify (standalone HTML)
 
-> **Packaged helper** (`scripts/`): `& "$SkillDir\scripts\seek-shot.ps1" ".\anim.html" 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\frame-0.png" ".\frame-1.5.png" ".\frame-3.png"` tiles them for one-glance review. See `the helper notes in the repository's scripts/README.md`.
+> **Packaged helper** (`scripts/`): `& "$SkillDir\scripts\seek-shot.ps1" ".\anim.html" 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\frame-0.png" ".\frame-1.5.png" ".\frame-3.png"` tiles them for one-glance review.
 
 For a self-contained diagram (reveal, flowing connector, animated chart) the deliverable is **one HTML file that opens directly in a browser** — no build step, no render pipeline. A single file is the right tier for web motion. (If the diagram is part of a rendered video, build it as a Remotion composition instead and verify via `remotion still` — see remotion-video.)
 

@@ -117,7 +117,7 @@ Draw-on duration should track the spoken line, not a fixed timer. Estimate from 
 
 ## Deliver & verify (standalone HTML)
 
-> **Packaged helper** (`scripts/`): `& "$SkillDir\scripts\seek-shot.ps1" ".\anim.html" 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\frame-0.png" ".\frame-1.5.png" ".\frame-3.png"` tiles them for one-glance review. See `the helper notes in the repository's scripts/README.md`.
+> **Packaged helper** (`scripts/`): `& "$SkillDir\scripts\seek-shot.ps1" ".\anim.html" 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\frame-0.png" ".\frame-1.5.png" ".\frame-3.png"` tiles them for one-glance review.
 
 For a self-contained whiteboard scene (draw-on illustration, handwriting, a short scribe beat) the deliverable is **one HTML file that opens directly in a browser** — no build step, no render pipeline. A single file is the right tier for web motion; don't reach for a bundler when one file does the job. (For a full narrated scribe video with baked VO, build it as a Remotion composition and verify via `remotion still` — see explainer-video.)
 

@@ -150,7 +150,7 @@ Lock one type scale, one color grammar (color = meaning, never reassigned), and 
 
 ## Deliver & verify (rendered stills → MP4)
 
-> **Packaged helper** (`scripts/`): tile your stills with `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\f-hook.png" ".\f-mid.png" ".\f-end.png"`, then assert the encode with `& "$SkillDir\scripts\probe-mp4.ps1" ".\out.mp4" 1080x1920 30`. See `the helper notes in the repository's scripts/README.md`.
+> **Packaged helper** (`scripts/`): tile your stills with `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\f-hook.png" ".\f-mid.png" ".\f-end.png"`, then assert the encode with `& "$SkillDir\scripts\probe-mp4.ps1" ".\out.mp4" 1080x1920 30`.
 
 The assembled explainer is a Remotion composition — frame-deterministic, so any exact frame renders headlessly with no seek harness. Use this tier when the deliverable is an MP4/GIF that carries baked narration and burned captions; for a single web scene, deliver standalone HTML instead.
 

@@ -175,7 +175,7 @@ For thousands of rows, fan out across machines/Lambda and dedupe identical prop 
 
 ## Deliver & verify (rendered stills → MP4)
 
-> **Packaged helper** (`scripts/`): tile your stills with `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\f-hook.png" ".\f-mid.png" ".\f-end.png"`, then assert the encode with `& "$SkillDir\scripts\probe-mp4.ps1" ".\out.mp4" 1080x1920 30`. See `the helper notes in the repository's scripts/README.md`.
+> **Packaged helper** (`scripts/`): tile your stills with `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\f-hook.png" ".\f-mid.png" ".\f-end.png"`, then assert the encode with `& "$SkillDir\scripts\probe-mp4.ps1" ".\out.mp4" 1080x1920 30`.
 
 A Wrapped is a Remotion composition rendered per data row — frame-deterministic, so any exact frame renders headlessly with no seek harness. The deliverable is an MP4 (often many) carrying each person's exact numbers; verify one representative row by stills before you batch.
 
