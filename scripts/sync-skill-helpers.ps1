@@ -1,21 +1,45 @@
-[CmdletBinding(SupportsShouldProcess=$true)]
+[CmdletBinding(SupportsShouldProcess = $true)]
 param()
-$ErrorActionPreference="Stop"
-$root=Split-Path -Parent $PSScriptRoot
-$canonical=Join-Path $root "scripts"
-$map=@{
- "explainer-video"=@("contact-sheet.ps1","probe-mp4.ps1")
- "diagram-animation"=@("seek-shot.ps1","contact-sheet.ps1")
- "isometric-animation"=@("seek-shot.ps1","contact-sheet.ps1")
- "whiteboard-animation"=@("seek-shot.ps1","contact-sheet.ps1")
- "wrapped-video"=@("contact-sheet.ps1","probe-mp4.ps1")
-}
-foreach($skill in $map.Keys){
- $destDir=Join-Path $root ("skills\{0}\scripts" -f $skill)
- if(-not(Test-Path -LiteralPath $destDir -PathType Container)){New-Item -ItemType Directory -Path $destDir -Force|Out-Null}
- foreach($name in $map[$skill]){
-  $src=Join-Path $canonical $name;$dest=Join-Path $destDir $name
-  if(-not(Test-Path -LiteralPath $src -PathType Leaf)){throw "Canonical helper is missing: $src"}
-  if($PSCmdlet.ShouldProcess($dest,"Synchronize packaged helper")){Copy-Item -LiteralPath $src -Destination $dest -Force;Write-Host "Updated $dest"}
- }
+
+$ErrorActionPreference = "Stop"
+$repositoryRoot = Split-Path -Parent $PSScriptRoot
+$canonicalScripts = Join-Path $repositoryRoot "scripts"
+
+$skillNames = @(
+    "browser-motion-core",
+    "explainer-video",
+    "diagram-animation",
+    "isometric-animation",
+    "whiteboard-animation",
+    "wrapped-video",
+    "kinetic-typography",
+    "product-ui-animation",
+    "brand-motion",
+    "lightweight-3d-motion",
+    "map-animation",
+    "character-animation",
+    "colab-audio-narration"
+)
+
+$helperNames = @("seek-shot.ps1", "contact-sheet.ps1")
+
+foreach ($skillName in $skillNames) {
+    $destinationDirectory = Join-Path $repositoryRoot ("skills\{0}\scripts" -f $skillName)
+    if (-not (Test-Path -LiteralPath $destinationDirectory -PathType Container)) {
+        New-Item -ItemType Directory -Path $destinationDirectory -Force | Out-Null
+    }
+
+    foreach ($scriptName in $helperNames) {
+        $source = Join-Path $canonicalScripts $scriptName
+        $destination = Join-Path $destinationDirectory $scriptName
+
+        if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
+            throw "Canonical helper is missing: $source"
+        }
+
+        if ($PSCmdlet.ShouldProcess($destination, "Synchronize packaged helper")) {
+            Copy-Item -LiteralPath $source -Destination $destination -Force
+            Write-Host ("Updated {0}" -f $destination)
+        }
+    }
 }

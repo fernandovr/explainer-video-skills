@@ -1,10 +1,25 @@
 {
-  "name": "explainer-video-skills",
-  "version": "0.2.0",
-  "description": "Five explainer and motion-design Agent Skills with Windows 11 PowerShell helpers and Chrome Headless verification.",
-  "author": { "name": "iart.ai", "url": "https://iart.ai" },
+  "name": "visual-production-skills",
+  "version": "0.3.0",
+  "description": "Browser-first visual production skills for HTML, CSS, SVG, Canvas 2D, native JavaScript motion and optional interactive Colab processing.",
+  "author": {
+    "name": "fernandovr",
+    "url": "https://github.com/fernandovr"
+  },
   "homepage": "https://github.com/fernandovr/explainer-video-skills",
   "repository": "https://github.com/fernandovr/explainer-video-skills",
   "license": "MIT",
-  "keywords": ["explainer-video","whiteboard-animation","isometric-animation","wrapped-video","diagram-animation","year-in-review","motion-graphics","windows-11","powershell","claude-skill","antigravity"]
+  "keywords": [
+    "browser-animation",
+    "explainer-video",
+    "kinetic-typography",
+    "product-ui-animation",
+    "brand-motion",
+    "svg-animation",
+    "canvas",
+    "whiteboard-animation",
+    "isometric-animation",
+    "colab-tts",
+    "antigravity"
+  ]
 }

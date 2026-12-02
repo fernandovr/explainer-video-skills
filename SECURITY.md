@@ -1,33 +1,43 @@
 # Security and execution policy
 
-This fork is intended for local creative and development workflows on Windows 11. Its helper scripts are deliberately conservative.
+This repository targets local browser-based production with optional user-triggered Colab processing.
 
-## Included scripts
+## Local behavior
 
 - `seek-shot.ps1` opens a supplied local HTML file in the detected or user-selected Google Chrome installation. It uses a temporary Chrome profile and removes only that generated profile.
 - `contact-sheet.ps1` reads the image files explicitly passed to it and creates one PNG at the requested output path.
-- `probe-mp4.ps1` invokes an existing `ffprobe` executable to read metadata from the MP4 explicitly passed to it.
-- `detect-environment.ps1` checks local executable paths and reports them.
-- `sync-skill-helpers.ps1` copies canonical helper scripts into the known skill helper folders.
+- `detect-environment.ps1` only checks PowerShell and Google Chrome paths.
+- `sync-skill-helpers.ps1` copies the two canonical helper scripts into known skill folders.
 
-These scripts do not install software, download browser binaries, modify PowerShell policy, change registry settings, or upload media.
+The included scripts do not install software, download browser binaries, modify PowerShell policy, change registry settings or upload media.
 
-## External dependencies and network access
+## Runtime and external assets
 
-The original skill examples may reference remote CDNs for libraries such as GSAP or Three.js. A local HTML page can therefore make network requests when Chrome renders it. Prefer local assets. Before using remote URLs, explain which host is required and obtain approval when network use has not already been authorized.
+- Default visual output must not load code or assets from a CDN.
+- Use supplied files, inline SVG/CSS/JS and system fonts.
+- If a specific remote asset is genuinely necessary, name the host and ask the user before adding it.
+- Do not introduce npm packages, build tools, browser automation frameworks or desktop creative applications.
+- Do not invoke local FFmpeg, ffprobe or other media encoders.
 
-Commands such as `npx remotion`, `npx tsx`, or package installation commands can download npm packages when not present locally. Check the project's existing dependencies first. Do not install packages or download dependencies without the user's authorization.
+## Colab boundary
+
+Colab is an optional, temporary interactive compute environment. Do not start an HTTP server, tunnel, proxy, persistent worker, file host or media-serving service from its managed runtime. Do not attempt to bypass Colab policies or notebook UI restrictions.
+
+Supported tasks are executed in notebook cells by the user: upload a job manifest, run inference/conversion, download generated artifacts, then stop the runtime.
+
+Model files and Python packages used by the notebooks are installed in the Colab runtime only, not on Windows.
 
 ## Safe operating rules
 
-1. Do not install Playwright, Puppeteer, Chromium, FFmpeg, Node.js, or any other dependency automatically.
-2. Do not replace the user's installed Chrome or change its settings.
-3. Do not upload source files, renders, prompts, or personal data to third-party services unless explicitly requested.
+1. Never install software or packages on the user's Windows computer.
+2. Never download Playwright, Puppeteer, Chromium, FFmpeg, Node.js, Blender or other runtimes.
+3. Never upload project files, renders, prompts or personal data to third-party services unless the user explicitly requests it.
 4. Do not execute downloaded scripts or generated code without inspecting what they do.
-5. Do not overwrite existing output files unless the user explicitly asks for replacement. Image helpers enforce this with an opt-in `-Force` switch.
-6. Do not change system-wide execution policy. If Windows blocks a downloaded script, explain the cause and let the user decide whether to unblock that specific reviewed file.
+5. Do not overwrite existing output files unless the user explicitly asks for replacement.
+6. Do not change system-wide PowerShell execution policy.
 7. Keep all work inside the active project or paths the user explicitly selected.
+8. Report unsupported media formats honestly; do not relabel WebM as MP4.
 
-## Reporting
+## Licensing
 
-When an optional dependency is missing, report it and offer a manual installation path. Never silently substitute a cloud service or start an automatic download.
+Check the license of each model, dataset, font, image, sound and code dependency before use. The Kokoro-82M model weights are Apache-2.0; the notebook also uses an open-source phonemizer/runtime dependency. Keep the notebook's attribution and license notes when redistributing it.

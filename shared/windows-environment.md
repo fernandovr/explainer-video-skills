@@ -1,17 +1,18 @@
 # Windows 11 environment
 
-## Supported baseline
+## Supported local baseline
 
-- Windows 11
-- Windows PowerShell 5.1 or PowerShell 7
-- Google Chrome installed locally for HTML screenshots
-- Node.js/npm only for workflows that already use Remotion or TypeScript tooling
-- Optional FFmpeg/ffprobe for encoded MP4 metadata inspection
+- Windows 11.
+- Google Chrome already installed.
+- Windows PowerShell 5.1 or PowerShell 7.
+- No local media encoding or AI model installation.
 
-## Runtime behavior
+## Local runtime behavior
 
-Included helpers never download or install dependencies. Chrome is discovered from common installation locations, PATH, or `CHROME_PATH`. MP4 probing uses an existing `ffprobe.exe` on PATH.
+Visual production runs in the browser using HTML/CSS/SVG/Canvas and plain JavaScript. Chrome is used for preview and headless screenshots. PowerShell helpers use built-in Windows/.NET APIs.
 
-Helper scripts are packaged inside each skill because an Agent Skills installer can install one skill without the repository's root-level `scripts\\` folder.
+Do not require Node.js, npm, Python, FFmpeg, ffprobe, Playwright, Puppeteer, Blender, a GPU or any other local media runtime.
 
-Use literal file paths when dealing with user-selected files. Quote paths containing spaces. Keep output paths explicit. Do not use Bash-only syntax in Windows instructions or change machine-wide execution policy as a workaround.
+## PowerShell conventions
+
+Use quoted literal paths for user-selected files. Keep output paths explicit. Never change machine-wide execution policy. The helper scripts refuse to overwrite existing outputs unless the user passes an explicit force switch.
