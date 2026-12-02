@@ -31,3 +31,7 @@ Copy both files to a standalone video's assets folder. Add the SVG as an image i
 Load marker-hand.js before the scene controller, or inline its contents into the standalone HTML. Use WhiteboardMarkerHand.position(group, path, progress, options) on the same master timeline that reveals the path.
 
 Do not stretch the image non-uniformly. Use the scale option to size it. Hide the hand during pen lifts and holds.
+
+## Visual demo
+
+Open examples/marker-hand-demo.html in Chrome to see the standard hand follow a curved stroke. Add ?t=2.5 to freeze a specific point, or use the skill's seek-shot helper for a set of repeatable frames.
