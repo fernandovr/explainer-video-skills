@@ -75,6 +75,7 @@ Deliver a standalone HTML file with inline SVG, CSS and JavaScript plus the stan
 ## References
 
 - assets/README.md — canonical asset dimensions, anchor and reuse rules.
+- examples/marker-hand-demo.html — deterministic browser demo; inspect exact positions with ?t=N.
 - references/draw-on-recipes.md — SVG dashoffset, hand following, handwriting, fills and erase transitions.
 - references/whiteboard-pipeline.md — converting artwork to strokes, draw order, nib calibration and narration pacing.
 - advanced-whiteboard-handwriting — true centerline glyph data and the outline-reveal distinction.
