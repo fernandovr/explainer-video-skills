@@ -1,7 +1,7 @@
 ---
 name: whiteboard-animation
 description: Use when the user asks for a whiteboard or scribe animation, draw-on illustration, handwriting reveal, animated sketch, marker hand or hand-drawn explainer.
-version: 0.3.0
+version: 0.4.0
 ---
 
 # Whiteboard Animation
@@ -16,6 +16,7 @@ Create a hand-drawn explainer where illustrations and handwriting appear stroke 
 - Reveal the fill only after its outline is complete.
 - Use one marker-hand asset for the entire composition if a hand is requested.
 - Calibrate the nib location in SVG coordinates and keep it attached to the path tip.
+- Use Browser Motion Core's draw-progress helper when a custom renderer needs a path progress value.
 
 ## Hand-following motion
 
@@ -29,11 +30,17 @@ Use the same progress value for the line and hand. Never animate them independen
 ## Handwriting
 
 Preferred order:
-1. Use a supplied stroke-font or existing SVG letter paths when available.
-2. Draw individual glyph paths in reading order.
+1. Use a supplied stroke-font or existing SVG centerline letter paths when available.
+2. Draw individual glyph centerline paths in reading order.
 3. For a quick title, reveal live text with an SVG clip path and move the hand along the reveal edge.
 
-Keep handwriting faster than illustration strokes, but readable. Avoid loading remote fonts by default.
+A conventional font outline is not a real pen stroke font. For true writing motion, each glyph needs centerline paths and a defined stroke order. Use the advanced-whiteboard-handwriting skill for this distinction and data preparation.
+
+## Procedural sketch style
+
+Use Browser Motion Core's seeded roughPolylinePath helper for simple boxes, arrows, underlines and diagram connectors. Generate the rough path once before playback and reuse it at every timestamp. Do not randomize path coordinates on each frame.
+
+Keep irregularity subtle and consistent. Hand-drawn style should feel authored, not noisy. For complex lettering, use designed stroke paths rather than random geometry.
 
 ## Scene pacing
 
@@ -53,3 +60,5 @@ Deliver a standalone HTML file with inline SVG, CSS and JavaScript plus any loca
 
 - references/draw-on-recipes.md — SVG dashoffset, hand following, handwriting, fills and erase transitions.
 - references/whiteboard-pipeline.md — converting artwork to strokes, draw order, nib calibration and narration pacing.
+- advanced-whiteboard-handwriting — true centerline glyph data and the outline-reveal distinction.
+- Browser Motion Core references/procedural-motion-recipes.md — seeded sketch paths and deterministic draw progress.
