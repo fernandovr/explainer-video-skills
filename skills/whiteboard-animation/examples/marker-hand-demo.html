@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Whiteboard Standard Marker Hand — Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #eef1f6;
+      color: #263247;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    main {
+      width: min(1120px, 100%);
+      display: grid;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 30px);
+      letter-spacing: -.035em;
+    }
+    p {
+      margin: 5px 0 0;
+      color: #69758a;
+      font-size: 14px;
+    }
+    .time {
+      flex: none;
+      color: #52617a;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .board {
+      overflow: hidden;
+      border: 1px solid #d8deea;
+      border-radius: 18px;
+      background: #fffefa;
+      box-shadow: 0 18px 48px rgba(35, 49, 76, .09);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      color: #718097;
+      font-size: 12px;
+    }
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      header { align-items: start; flex-direction: column; }
+      footer { flex-direction: column; gap: 4px; }
+      .board { border-radius: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Standard Whiteboard Marker Hand</h1>
+        <p>Reusable SVG artwork with exact nib tracking along a curved stroke.</p>
+      </div>
+      <div class="time" id="time-readout">0.00s / 5.00s</div>
+    </header>
+
+    <section class="board" aria-label="Whiteboard marker hand demonstration">
+      <svg viewBox="0 0 960 540" role="img" aria-labelledby="board-title board-desc">
+        <title id="board-title">Marker hand tracking a curved whiteboard line</title>
+        <desc id="board-desc">A reusable illustrated hand holding a marker. Its nib follows the leading point of a curved SVG stroke.</desc>
+        <defs>
+          <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+            <path d="M32 0H0V32" fill="none" stroke="#edf0f4" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="960" height="540" fill="#fffefa"/>
+        <rect width="960" height="540" fill="url(#grid)"/>
+
+        <path d="M120 420 C205 340 286 389 362 306 C438 223 499 156 603 181 C685 200 745 142 846 104"
+              fill="none" stroke="#354b70" stroke-width="10"
+              stroke-linecap="round" stroke-linejoin="round"
+              opacity=".12"/>
+
+        <path id="drawing-stroke"
+              d="M120 420 C205 340 286 389 362 306 C438 223 499 156 603 181 C685 200 745 142 846 104"
+              fill="none" stroke="#354b70" stroke-width="8"
+              stroke-linecap="round" stroke-linejoin="round"/>
+
+        <g id="marker-hand" visibility="hidden" pointer-events="none">
+          <image href="../assets/marker-hand.svg"
+                 x="0" y="0" width="400" height="470"
+                 preserveAspectRatio="xMinYMin meet"/>
+        </g>
+
+        <g transform="translate(72 52)">
+          <rect width="214" height="44" rx="12" fill="#ffffff" stroke="#e4e8ef"/>
+          <circle cx="18" cy="22" r="5" fill="#5576B8"/>
+          <text x="32" y="27" font-size="14" fill="#58677f">Nib follows the path tangent</text>
+        </g>
+      </svg>
+    </section>
+
+    <footer>
+      <span>Standalone browser demo • no external libraries</span>
+      <span>Use ?t=2.5 to inspect an exact frame</span>
+    </footer>
+  </main>
+
+  <script src="../assets/marker-hand.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const path = document.querySelector("#drawing-stroke");
+      const hand = document.querySelector("#marker-hand");
+      const readout = document.querySelector("#time-readout");
+      const length = path.getTotalLength();
+      const duration = 5;
+      const params = new URLSearchParams(window.location.search);
+
+      path.style.strokeDasharray = String(length);
+      path.style.strokeDashoffset = String(length);
+
+      function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, Number(value) || 0));
+      }
+
+      function renderAt(seconds) {
+        const time = clamp(seconds, 0, duration);
+        const progress = time / duration;
+        path.style.strokeDashoffset = String(length * (1 - progress));
+
+        WhiteboardMarkerHand.position(hand, path, progress, {
+          pathLength: length,
+          scale: 0.58,
+          tangentWindow: 5
+        });
+        WhiteboardMarkerHand.setVisible(hand, progress < 0.999);
+
+        readout.textContent = time.toFixed(2) + "s / " + duration.toFixed(2) + "s";
+      }
+
+      const requestedTime = params.get("t");
+      if (requestedTime !== null) {
+        renderAt(requestedTime);
+      } else {
+        const startedAt = performance.now();
+        function tick(now) {
+          const seconds = (now - startedAt) / 1000;
+          renderAt(seconds);
+          if (seconds < duration) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      const preload = new Image();
+      preload.onload = function () { window.__ready = true; };
+      preload.onerror = function () { window.__ready = true; };
+      preload.src = "../assets/marker-hand.svg";
+    })();
+  </script>
+</body>
+</html>
