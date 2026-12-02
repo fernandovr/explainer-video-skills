@@ -58,7 +58,9 @@
     var sourceAxis = Number.isFinite(Number(options.penAxisDegrees))
       ? Number(options.penAxisDegrees)
       : DEFAULTS.penAxisDegrees;
-    var rotation = tangentDegrees - sourceAxis + (Number(options.rotationOffset) || 0);
+    var direction = Number(options.direction) < 0 ? -1 : 1;
+    var travelAngle = tangentDegrees + (direction < 0 ? 180 : 0);
+    var rotation = travelAngle - sourceAxis + (Number(options.rotationOffset) || 0);
     var scale = clamp(options.scale == null ? DEFAULTS.scale : options.scale, 0.1, 2);
 
     group.setAttribute(
@@ -74,6 +76,7 @@
       y: point.y,
       progress: p,
       tangentDegrees: tangentDegrees,
+      direction: direction,
       rotationDegrees: rotation,
       scale: scale
     };
