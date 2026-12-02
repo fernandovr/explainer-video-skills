@@ -175,8 +175,10 @@
     var samples = Math.max(8, Math.floor(Number(options.samples) || 96));
     var closed = Boolean(options.closed);
     var p = clamp(progress, 0, 1);
-    var fromLength = fromPath.getTotalLength();
-    var toLength = toPath.getTotalLength();
+    var fromLength = Number(options.fromLength);
+    var toLength = Number(options.toLength);
+    if (!Number.isFinite(fromLength) || fromLength <= 0) fromLength = fromPath.getTotalLength();
+    if (!Number.isFinite(toLength) || toLength <= 0) toLength = toPath.getTotalLength();
     if (!fromLength || !toLength) return "";
 
     var commands = [];
