@@ -54,7 +54,15 @@ The timeline must expose:
 
 ## Media export
 
-Use `HTMLCanvasElement.captureStream()` and `MediaRecorder` only when a rendered video is needed. Combine audio tracks explicitly when narration is present. Test candidate MIME types with `MediaRecorder.isTypeSupported()` and save the actual recorder MIME type's extension. `video/webm` is the normal fallback; MP4 support varies by browser and codec.
+## Media export
+
+For a complete HTML/CSS/SVG page, use browser tab capture: the user clicks a visible Record control, selects the current Chrome tab in the `getDisplayMedia()` picker, and explicitly starts recording. This captures DOM, CSS, SVG, Canvas and overlays together. Never attempt hidden or automatic screen capture.
+
+Request tab audio when narration or music plays in the page. If audio is supplied as an AudioBuffer, route it to a `MediaStreamAudioDestinationNode` and combine that audio track with the captured tab video track. Stop all tracks and close the `AudioContext` when finished.
+
+For a Canvas-only composition, `canvas.captureStream(fps)` is an efficient alternative. Do not use it to claim that it records an HTML page; it captures only the Canvas.
+
+Test candidate MIME types with `MediaRecorder.isTypeSupported()` and save using the actual recorder MIME type's extension. `video/webm` is the normal fallback; MP4 support varies by browser and codec. If capture is unavailable or the user denies permission, deliver the editable HTML project instead.
 
 Do not use local FFmpeg or install an encoder. When a user specifically requires MP4 and the browser cannot record it, offer the on-demand Colab conversion notebook described by the audio/export workflow. Colab processing is interactive notebook work, not a persistent API server.
 

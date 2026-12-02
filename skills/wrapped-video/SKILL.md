@@ -50,7 +50,7 @@ Use second person where appropriate so the recap feels personal. Keep one main n
 
 The deliverable is a browser project plus validated input data. For video export, offer a user-initiated record action for one record at a time, or a controlled batch sequence only when Chrome permits the resulting downloads.
 
-Use Canvas capture plus MediaRecorder and detect the actual supported format. Do not claim MP4 when the browser reports only WebM. If MP4 is mandatory, use the interactive Colab conversion notebook after downloading the WebM.
+For the complete HTML/CSS/SVG composition, use user-initiated Chrome tab capture with `getDisplayMedia()` and MediaRecorder. The user must select the current tab in the browser picker. For a Canvas-only scene, `canvas.captureStream()` is an alternative, but it does not capture the rest of the HTML page. Detect the actual supported format. Do not claim MP4 when the browser reports only WebM. If MP4 is mandatory, use the interactive Colab conversion notebook after downloading the WebM.
 
 ## Verification
 

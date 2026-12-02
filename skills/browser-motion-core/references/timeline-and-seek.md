@@ -63,9 +63,13 @@ For CSS/SVG-only paths, animate `stroke-dashoffset` with the same timeline helpe
 
 ## Browser recording
 
-A canvas can provide a video track with `canvas.captureStream(fps)`. Use `MediaRecorder.isTypeSupported()` before choosing a container/codec. A recorder can also receive an audio track from a `MediaStreamAudioDestinationNode`.
+For a complete DOM/CSS/SVG page, capture the current Chrome tab with `navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser' }, audio: true })`. This API requires a secure context and a user gesture; the browser picker must be shown and the user must select the current tab. Do not attempt hidden capture. The resulting stream records the rendered page, including HTML, CSS, SVG and Canvas.
 
-Do not assume MP4 is supported. Prefer a supported WebM type and use the actual `recorder.mimeType` when choosing the file extension. Stop all tracks and close any `AudioContext` after export.
+When the user selects tab audio, the browser stream includes the page's playback audio. For a separately managed WAV/AudioBuffer, route the audio through a `MediaStreamAudioDestinationNode` and add that track to the captured video stream.
+
+For a Canvas-only renderer, `canvas.captureStream(fps)` is also available. It captures only that Canvas and does not record other DOM/SVG elements.
+
+Use `MediaRecorder.isTypeSupported()` before selecting a container/codec. Do not assume MP4 is supported. Prefer a supported WebM type and use the actual `recorder.mimeType` for the extension. Stop all tracks and close the `AudioContext` after export. If tab capture permission is denied or unsupported, provide the editable HTML project instead.
 
 ## Review samples
 

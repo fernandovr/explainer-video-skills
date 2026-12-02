@@ -79,13 +79,13 @@ Do not start a Colab tunnel, HTTP server or background service. The notebook is 
 ## Browser video export
 
 Prefer delivering the editable HTML project. When a video file is requested:
-- Capture Canvas with `canvas.captureStream(fps)`.
-- Mix narration through Web Audio into a `MediaStreamAudioDestinationNode`.
-- Combine audio and video tracks into one `MediaStream`.
+- For the complete HTML/CSS/SVG composition, ask the user to click Record and select the current Chrome tab through `getDisplayMedia()`. This records the whole rendered page, not only a Canvas.
+- Select tab audio in the browser picker for page-playback audio, or mix a separate narration track through Web Audio into a `MediaStreamAudioDestinationNode`.
+- Combine the selected tab video track and any separately generated audio track into one `MediaStream`.
 - Check formats with `MediaRecorder.isTypeSupported()`.
 - Save using the actual `recorder.mimeType`.
 
-WebM is the normal browser fallback. Only promise MP4 when Chrome reports support for the exact MIME type. If MP4 is required but unsupported, use an interactive Colab conversion notebook; do not install FFmpeg locally.
+Tab capture requires an explicit user gesture and permission. Never record a tab without the user choosing it in Chrome's picker. WebM is the normal browser fallback. Only promise MP4 when Chrome reports support for the exact MIME type. If MP4 is required but unsupported, use the interactive Colab conversion notebook; do not install FFmpeg locally.
 
 ## Deliver and verify
 
