@@ -119,8 +119,12 @@
     return length;
   }
 
-  function setDrawProgress(path, progress) {
-    var length = Number(path && path.getTotalLength && path.getTotalLength()) || 0;
+  function setDrawProgress(path, progress, measuredLength) {
+    if (!path || typeof path.getTotalLength !== "function") {
+      throw new TypeError("setDrawProgress expects an SVG geometry element.");
+    }
+    var length = Number(measuredLength);
+    if (!Number.isFinite(length) || length < 0) length = path.getTotalLength();
     var value = clamp(progress, 0, 1);
     path.style.strokeDasharray = String(length);
     path.style.strokeDashoffset = String(length * (1 - value));
@@ -141,9 +145,10 @@
     var random = seededRandom(options.seed == null ? 1 : options.seed);
     var output = [];
 
-    for (var edge = 0; edge < points.length - 1; edge += 1) {
+    var edgeCount = options.closed ? points.length : points.length - 1;
+    for (var edge = 0; edge < edgeCount; edge += 1) {
       var a = points[edge];
-      var b = points[edge + 1];
+      var b = points[(edge + 1) % points.length];
       var dx = Number(b.x) - Number(a.x);
       var dy = Number(b.y) - Number(a.y);
       var distance = Math.hypot(dx, dy) || 1;
