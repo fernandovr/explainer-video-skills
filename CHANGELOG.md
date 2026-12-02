@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 - Expanded browser-native motion system
+
+- Added six focused skills: motion sound design, motion template library, production director, camera motion core, creative variety and advanced whiteboard handwriting.
+- Added dependency-free text splitting, stagger, SVG draw-progress, seeded sketch-path and compatible path-morph helpers.
+- Added a deterministic keyframed camera helper with separate HUD and parallax guidance.
+- Added a Web Audio cue helper for user-initiated playback; still-frame seeking remains silent.
+- Added a curated catalog of twelve reusable scene patterns with explicit variation controls.
+- Added production direction gates, pilot-scene approval and quality checklists.
+- Added a creative variety audit to reduce repetitive compositions and transitions.
+- Clarified the distinction between true centerline stroke fonts and ordinary font-outline reveals.
+- Packaged the Chrome screenshot and contact-sheet helpers in each new skill.
+- Updated the helper synchronizer to discover skill folders automatically.
+- Kept all production code browser-native; no new package, framework, runtime or local installation was introduced.
+
 ## 0.3.0 - Browser-first production and on-demand Colab
 
 - Established Browser Motion Core with a dependency-free native timeline and deterministic seek contract.
