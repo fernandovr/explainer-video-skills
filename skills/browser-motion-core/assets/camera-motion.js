@@ -60,14 +60,21 @@
     return result;
   }
 
-  function cameraTransform(camera) {
+  function cameraTransform(camera, viewportWidth, viewportHeight) {
     var state = camera || {};
+    var width = Number(viewportWidth);
+    var height = Number(viewportHeight);
+    if (!(width > 0) || !(height > 0)) {
+      throw new RangeError("cameraTransform requires positive viewport width and height.");
+    }
     var x = Number(state.x) || 0;
     var y = Number(state.y) || 0;
-    var zoom = Number(state.zoom == null ? 1 : state.zoom) || 1;
+    var zoom = Number(state.zoom == null ? 1 : state.zoom);
+    if (!Number.isFinite(zoom) || zoom <= 0) zoom = 1;
     var rotation = Number(state.rotation) || 0;
-    return "translate(" + (-x) + "px, " + (-y) + "px) rotate(" +
-      (-rotation) + "deg) scale(" + zoom + ")";
+    return "translate(" + (width / 2) + "px, " + (height / 2) +
+      "px) rotate(" + (-rotation) + "deg) scale(" + zoom +
+      ") translate(" + (-x) + "px, " + (-y) + "px)";
   }
 
   function parallaxOffset(deltaX, deltaY, factor) {
