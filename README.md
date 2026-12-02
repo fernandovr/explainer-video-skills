@@ -22,7 +22,7 @@
 | [explainer-video](./skills/explainer-video) | Narrated explainers, product explanations and how-it-works videos. |
 | [diagram-animation](./skills/diagram-animation) | Animated diagrams, architecture maps, processes and charts. |
 | [isometric-animation](./skills/isometric-animation) | Lightweight isometric and 2.5D SVG/CSS scenes. |
-| [whiteboard-animation](./skills/whiteboard-animation) | SVG draw-on illustrations and marker-hand animation. |
+| [whiteboard-animation](./skills/whiteboard-animation) | SVG draw-on illustrations with a canonical reusable hand-and-marker SVG and nib-tracking controller. |
 | [wrapped-video](./skills/wrapped-video) | Data-driven personalized recaps using one browser template. |
 | [kinetic-typography](./skills/kinetic-typography) | Cinematic and rhythm-based animated typography. |
 | [product-ui-animation](./skills/product-ui-animation) | App, website and dashboard walkthrough animations. |
@@ -37,6 +37,12 @@
 | [camera-motion-core](./skills/camera-motion-core) | Seek-safe camera movement, focal points, parallax and HUD separation. |
 | [creative-variety](./skills/creative-variety) | Creative variation and repetition audits for videos and series. |
 | [advanced-whiteboard-handwriting](./skills/advanced-whiteboard-handwriting) | True stroke-order handwriting and honest outline-reveal fallbacks. |
+
+## Standard whiteboard marker hand
+
+Whiteboard Animation now includes a reusable transparent SVG illustration in [skills/whiteboard-animation/assets/marker-hand.svg](./skills/whiteboard-animation/assets/marker-hand.svg), plus a small controller that keeps its nib aligned to a drawing path. New whiteboard videos use the same standard asset by default, rather than recreating a different hand for every production.
+
+The vector canvas is 400x470 units and the nib anchor is fixed at (12, 10). See the skill's assets/README.md and examples/marker-hand-demo.html for integration and preview.
 
 ## Browser Motion Core assets
 
