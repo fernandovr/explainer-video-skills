@@ -8,6 +8,16 @@ version: 0.1.0
 
 Turn one message into a paced, narrated 30–90s short. Run the full pipeline: script → storyboard → scene build → narration/caption sync → edit → polish, with a consistent style system throughout.
 
+## Windows 11 runtime and safe execution
+
+- Use Windows PowerShell 5.1 or PowerShell 7 for the packaged helper scripts.
+- Helpers live beside this skill in its own `scripts\` directory. Resolve the absolute directory containing this `SKILL.md` to `$SkillDir`; do not assume helper paths are relative to the user's active project.
+- HTML frame capture uses the user's existing Google Chrome installation in Headless mode. Do not install Playwright, Puppeteer or a separate Chromium build.
+- Contact sheets use the Windows/.NET image APIs. MP4 metadata checks call an existing `ffprobe.exe`; if it is not installed, report that limitation and do not download it.
+- Check the project for already-installed dependencies before invoking `npx`. Do not run package installation commands or download dependencies unless the user authorizes it.
+- Prefer local fonts, images and JavaScript libraries. A page that references a remote CDN can make network requests when Chrome opens it; disclose the host and obtain approval when network use has not already been authorized.
+- Never upload project files, renders or user data to external services unless explicitly requested. Do not change machine-wide PowerShell policy or system settings.
+
 ## When to use
 
 - Produce a 30–90s product, how-it-works, onboarding, or concept video.
@@ -140,7 +150,7 @@ Lock one type scale, one color grammar (color = meaning, never reassigned), and 
 
 ## Deliver & verify (rendered stills → MP4)
 
-> **Packaged helper** (`scripts/`): tile your stills with `scripts/contact-sheet.sh sheet.png f-hook.png f-mid.png f-end.png`, then assert the encode with `scripts/probe-mp4.sh out.mp4 [WxH] [fps]`. See `scripts/README.md`.
+> **Packaged helper** (`scripts/`): tile your stills with `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\f-hook.png" ".\f-mid.png" ".\f-end.png"`, then assert the encode with `& "$SkillDir\scripts\probe-mp4.ps1" ".\out.mp4" 1080x1920 30`.
 
 The assembled explainer is a Remotion composition — frame-deterministic, so any exact frame renders headlessly with no seek harness. Use this tier when the deliverable is an MP4/GIF that carries baked narration and burned captions; for a single web scene, deliver standalone HTML instead.
 
@@ -152,7 +162,7 @@ The assembled explainer is a Remotion composition — frame-deterministic, so an
 
 **Verify loop — render stills → inspect → encode.** Render single frames first (cheap, no encode), inspect them, encode only once the frames are right.
 
-```bash
+```powershell
 # Frame-exact stills at start / mid / end — render with the SHIPPED props, not just defaults
 npx remotion still Explainer out/f-start.png --frame=0   --props='{...}'
 npx remotion still Explainer out/f-mid.png   --frame=N   --props='{...}'

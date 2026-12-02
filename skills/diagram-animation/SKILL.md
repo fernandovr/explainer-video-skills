@@ -8,6 +8,16 @@ version: 0.1.0
 
 Make structure and data legible by revealing it over time — one idea per beat. Build progressive node/edge reveals, flowing connectors, and animated charts (bars grow, lines draw, numbers count up) for web or video.
 
+## Windows 11 runtime and safe execution
+
+- Use Windows PowerShell 5.1 or PowerShell 7 for the packaged helper scripts.
+- Helpers live beside this skill in its own `scripts\` directory. Resolve the absolute directory containing this `SKILL.md` to `$SkillDir`; do not assume helper paths are relative to the user's active project.
+- HTML frame capture uses the user's existing Google Chrome installation in Headless mode. Do not install Playwright, Puppeteer or a separate Chromium build.
+- Contact sheets use the Windows/.NET image APIs. MP4 metadata checks call an existing `ffprobe.exe`; if it is not installed, report that limitation and do not download it.
+- Check the project for already-installed dependencies before invoking `npx`. Do not run package installation commands or download dependencies unless the user authorizes it.
+- Prefer local fonts, images and JavaScript libraries. A page that references a remote CDN can make network requests when Chrome opens it; disclose the host and obtain approval when network use has not already been authorized.
+- Never upload project files, renders or user data to external services unless explicitly requested. Do not change machine-wide PowerShell policy or system settings.
+
 ## When to use
 
 - Architecture, flow, or sequence diagrams that build step by step.
@@ -122,7 +132,7 @@ function countUp(el, to, dur = 1200) {
 
 ## Deliver & verify (standalone HTML)
 
-> **Packaged helper** (`scripts/`): `scripts/seek-shot.sh anim.html 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `scripts/contact-sheet.sh sheet.png frame-*.png` tiles them for one-glance review. See `scripts/README.md`.
+> **Packaged helper** (`scripts/`): `& "$SkillDir\scripts\seek-shot.ps1" ".\anim.html" 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\frame-0.png" ".\frame-1.5.png" ".\frame-3.png"` tiles them for one-glance review.
 
 For a self-contained diagram (reveal, flowing connector, animated chart) the deliverable is **one HTML file that opens directly in a browser** — no build step, no render pipeline. A single file is the right tier for web motion. (If the diagram is part of a rendered video, build it as a Remotion composition instead and verify via `remotion still` — see remotion-video.)
 
@@ -145,9 +155,9 @@ For a self-contained diagram (reveal, flowing connector, animated chart) the del
 
 **Verify loop — render → freeze → screenshot → check:**
 1. Open the file at start / mid / end: `…/diagram.html?t=0`, `?t=<dur/2>`, `?t=<dur>` (read `tl.duration()` from the console).
-2. Headless-screenshot each frozen frame:
-   ```bash
-   npx playwright screenshot --wait-for-timeout=500 "file://$PWD/diagram.html?t=1.2" frame-mid.png
+2. Capture each frozen frame with the packaged Chrome helper:
+   ```powershell
+   & "$SkillDir\scripts\seek-shot.ps1" ".\diagram.html" 1.2
    ```
 3. Check **fidelity** — the step-by-step reveal appears in order (nodes → edges → labels, each step present at its frame), connectors point at the right nodes, count-ups land on the EXACT values — and **artifacts** (clipped labels, off-canvas nodes, FOUC before fonts, jank at seams).
 
