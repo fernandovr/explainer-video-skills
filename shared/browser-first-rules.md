@@ -14,7 +14,7 @@ These rules apply to every visual skill in this repository.
 
 ## Not part of the local stack
 
-- GSAP, Remotion, Manim, Rive, Lottie runtime, Framer Motion, D3, anime.js.
+- GSAP, Remotion, Manim, Rive, Lottie runtime, Framer Motion, D3, anime.js, mo.js or other animation packages.
 - React, Vue, npm packages, Vite, Webpack, bundlers or build pipelines.
 - Blender, Unity, Unreal, After Effects or desktop editing software.
 - WebGL or GPU-required rendering as the default.
@@ -26,7 +26,13 @@ Prefer DOM/SVG/CSS for most motion. Use Canvas only when needed. Avoid expensive
 
 ## Determinism
 
-All timed movement must derive from one master timeline. Use `?t=N` to render an exact still. Canvas output must be a pure function of time, not of prior frame state.
+All timed movement must derive from one master timeline. Use ?t=N to render an exact still. Canvas output must be a pure function of time, not of prior frame state.
+
+Procedural choices must use fixed seeds. Generate sketch paths, particle layouts, morph samples and decorative geometry before playback; do not regenerate random geometry in each frame. Camera poses and transforms must be sampled from absolute time, never accumulated from previous frames.
+
+## Audio
+
+Web Audio effects are optional and playback-only. A still-frame request, screenshot or contact sheet remains silent. AudioContext creation and resume require an explicit user gesture. Never schedule sound automatically on page load.
 
 ## Export
 
