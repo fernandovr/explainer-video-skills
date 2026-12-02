@@ -12,12 +12,13 @@
 - Browser-native recording is preferred; format support is detected at runtime.
 - Optional heavy processing runs in a manually started Google Colab notebook and is stopped when the user is finished.
 - Colab notebooks are interactive compute jobs, not HTTP APIs. This repository does not start tunnels, background servers or remote proxies.
+- Every visual effect must support deterministic time seeking. Procedural randomness is seeded and stable.
 
 ## Included skills
 
 | Skill | Purpose |
 |---|---|
-| [browser-motion-core](./skills/browser-motion-core) | Shared browser-native timeline, deterministic seeking and export contract. |
+| [browser-motion-core](./skills/browser-motion-core) | Shared browser-native timeline, deterministic seeking, procedural primitives, camera and audio cue helpers. |
 | [explainer-video](./skills/explainer-video) | Narrated explainers, product explanations and how-it-works videos. |
 | [diagram-animation](./skills/diagram-animation) | Animated diagrams, architecture maps, processes and charts. |
 | [isometric-animation](./skills/isometric-animation) | Lightweight isometric and 2.5D SVG/CSS scenes. |
@@ -30,22 +31,35 @@
 | [map-animation](./skills/map-animation) | SVG geographic explainers, routes and location callouts. |
 | [character-animation](./skills/character-animation) | Lightweight 2D character rigs and illustrated motion. |
 | [colab-audio-narration](./skills/colab-audio-narration) | Interactive Kokoro TTS jobs in the user's Colab runtime. |
+| [motion-sound-design](./skills/motion-sound-design) | Purposeful procedural sound effects with native Web Audio. |
+| [motion-template-library](./skills/motion-template-library) | Reusable scene patterns and a curated motion template catalog. |
+| [production-director](./skills/production-director) | Concept gates, intensity arc, storyboard, pilot and quality review. |
+| [camera-motion-core](./skills/camera-motion-core) | Seek-safe camera movement, focal points, parallax and HUD separation. |
+| [creative-variety](./skills/creative-variety) | Creative variation and repetition audits for videos and series. |
+| [advanced-whiteboard-handwriting](./skills/advanced-whiteboard-handwriting) | True stroke-order handwriting and honest outline-reveal fallbacks. |
+
+## Browser Motion Core assets
+
+The shared core includes small dependency-free helpers:
+
+- motion-timeline.js — master timeline and deterministic seek.
+- motion-primitives.js — text splitting, stagger order, SVG draw progress, seeded rough paths and compatible path morphs.
+- camera-motion.js — keyframed camera sampling and parallax offsets.
+- motion-audio.js — restrained procedural cues through Web Audio.
+
+These are reference helpers, not a new runtime or package. Inline only the required code into each standalone HTML deliverable.
 
 ## Install in Google Antigravity
 
-Install all skills globally with the Vercel Skills CLI if `npx` is already available on your computer:
+Install all skills globally with the Vercel Skills CLI if npx is already available on your computer:
 
-```powershell
-npx skills add fernandovr/explainer-video-skills --skill "*" --agent antigravity --global
-```
+    npx skills add fernandovr/explainer-video-skills --skill "*" --agent antigravity --global
 
 Project installation:
 
-```powershell
-npx skills add fernandovr/explainer-video-skills --skill "*" --agent antigravity
-```
+    npx skills add fernandovr/explainer-video-skills --skill "*" --agent antigravity
 
-Manual installation is also possible: copy the skill folders you need into the Antigravity skill directory. Global skills use `%USERPROFILE%\.gemini\config\skills\<skill-name>\`; project skills use `<project-root>\.agents\skills\<skill-name>\`.
+Manual installation is also possible: copy the skill folders you need into the Antigravity skill directory. Global skills use %USERPROFILE%\.gemini\config\skills\<skill-name>\; project skills use <project-root>\.agents\skills\<skill-name>\.
 
 The Vercel CLI is an installation convenience only. The visual projects themselves do not require Node.js, npm or packages.
 
@@ -53,26 +67,28 @@ The Vercel CLI is an installation convenience only. The visual projects themselv
 
 | Helper | Function |
 |---|---|
-| `seek-shot.ps1` | Captures a local HTML page at exact `?t=N` timestamps using installed Chrome. |
-| `contact-sheet.ps1` | Combines image frames into one PNG using .NET. |
-| `detect-environment.ps1` | Reports Chrome and PowerShell availability. |
-| `sync-skill-helpers.ps1` | Copies helpers into all independently installable skills. |
+| seek-shot.ps1 | Captures a local HTML page at exact ?t=N timestamps using installed Chrome. |
+| contact-sheet.ps1 | Combines image frames into one PNG using .NET. |
+| detect-environment.ps1 | Reports Chrome and PowerShell availability. |
+| sync-skill-helpers.ps1 | Copies helpers into every skill folder that contains a SKILL.md file. |
 
 Run the local diagnostic:
 
-```powershell
-.\scripts\detect-environment.ps1
-```
+    .\scripts\detect-environment.ps1
+
+Synchronize packaged helpers after adding or renaming skills:
+
+    .\scripts\sync-skill-helpers.ps1
 
 ## Optional Colab notebooks
 
 ### AI narration
 
-Open [`notebooks/kokoro-audio-narration.ipynb`](./notebooks/kokoro-audio-narration.ipynb) in Google Colab. The skill prepares `audio-job.json`; the user uploads it to the notebook, runs the generation cell and downloads WAV segments plus an audio manifest.
+Open [notebooks/kokoro-audio-narration.ipynb](./notebooks/kokoro-audio-narration.ipynb) in Google Colab. The skill prepares audio-job.json; the user uploads it to the notebook, runs the generation cell and downloads WAV segments plus an audio manifest.
 
 ### WebM to MP4 conversion
 
-Open [`notebooks/webm-to-mp4-colab.ipynb`](./notebooks/webm-to-mp4-colab.ipynb) when Chrome exports WebM but MP4 is required. FFmpeg is installed only in that temporary Colab runtime.
+Open [notebooks/webm-to-mp4-colab.ipynb](./notebooks/webm-to-mp4-colab.ipynb) when Chrome exports WebM but MP4 is required. FFmpeg is installed only in that temporary Colab runtime.
 
 Colab managed runtimes restrict unrelated web services, file hosting and media-serving endpoints. These notebooks therefore do not expose a tunnel/API for external agents. Run jobs interactively through the notebook UI and shut the runtime down when finished. See [Google's Colab FAQ](https://research.google.com/colaboratory/faq.html?hl=pt-BR).
 
@@ -91,5 +107,5 @@ Read [SECURITY.md](./SECURITY.md). No external library is loaded by default. No 
 
 - Original project: [iart-ai/explainer-video-skills](https://github.com/iart-ai/explainer-video-skills)
 - Windows/browser adaptation: [fernandovr/explainer-video-skills](https://github.com/fernandovr/explainer-video-skills)
-- Original MIT license preserved in [`LICENSE`](./LICENSE).
+- Original MIT license preserved in [LICENSE](./LICENSE).
 - New helper code and documentation in this fork are also published under MIT unless a file states otherwise.
