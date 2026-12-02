@@ -29,6 +29,7 @@ Represent a word as ordered glyph records. Each glyph stores its character, adva
 - Add short pen lifts between strokes and glyphs.
 - Use measured narration duration to pace words.
 - Keep a hold after important words; hide the marker hand while holding.
+- When a marker hand is shown, reuse the canonical asset from whiteboard-animation/assets/marker-hand.svg and its marker-hand.js controller. Do not create a second visual style for the same project series.
 
 ## Browser constraints
 
