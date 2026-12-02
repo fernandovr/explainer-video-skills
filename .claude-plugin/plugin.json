@@ -1,7 +1,7 @@
 {
   "name": "visual-production-skills",
-  "version": "0.3.0",
-  "description": "Browser-first visual production skills for HTML, CSS, SVG, Canvas 2D, native JavaScript motion and optional interactive Colab processing.",
+  "version": "0.4.0",
+  "description": "Browser-first visual production skills for HTML, CSS, SVG, Canvas 2D, native JavaScript motion, procedural sound cues and optional interactive Colab processing.",
   "author": {
     "name": "fernandovr",
     "url": "https://github.com/fernandovr"
@@ -19,7 +19,10 @@
     "canvas",
     "whiteboard-animation",
     "isometric-animation",
-    "colab-tts",
+    "motion-sound-design",
+    "camera-motion",
+    "motion-templates",
+    "creative-variety",
     "antigravity"
   ]
 }
