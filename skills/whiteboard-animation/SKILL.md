@@ -1,164 +1,82 @@
 ---
 name: whiteboard-animation
-description: This skill should be used when the user asks to "make a whiteboard animation", "draw-on explainer", "VideoScribe style", "hand-drawn explainer video", "animate a sketch being drawn", "do a doodle/scribe video", "show a hand drawing the illustration", or "animate handwriting appearing on a whiteboard". Covers SVG stroke draw-on, a marker hand that follows the path tip, staggered reveal, erase/wipe transitions, and narrated export.
-version: 0.1.0
+description: Use when the user asks for a whiteboard or scribe animation, draw-on illustration, handwriting reveal, animated sketch, marker hand or hand-drawn explainer.
+version: 0.5.0
 ---
 
 # Whiteboard Animation
 
-The VideoScribe / Doodly look: a hand draws illustrations and handwriting onto a board, stroke by stroke, while narration explains. Build it from animated SVG paths that draw themselves plus a marker hand that tracks the drawing tip, then sequence elements so the board fills up in narration order.
+Create a hand-drawn explainer where illustrations and handwriting appear stroke by stroke. Use SVG paths, CSS and plain JavaScript only.
 
-## Windows 11 runtime and safe execution
+## Standard marker hand — required default
 
-- Use Windows PowerShell 5.1 or PowerShell 7 for the packaged helper scripts.
-- Helpers live beside this skill in its own `scripts\` directory. Resolve the absolute directory containing this `SKILL.md` to `$SkillDir`; do not assume helper paths are relative to the user's active project.
-- HTML frame capture uses the user's existing Google Chrome installation in Headless mode. Do not install Playwright, Puppeteer or a separate Chromium build.
-- Contact sheets use the Windows/.NET image APIs. MP4 metadata checks call an existing `ffprobe.exe`; if it is not installed, report that limitation and do not download it.
-- Check the project for already-installed dependencies before invoking `npx`. Do not run package installation commands or download dependencies unless the user authorizes it.
-- Prefer local fonts, images and JavaScript libraries. A page that references a remote CDN can make network requests when Chrome opens it; disclose the host and obtain approval when network use has not already been authorized.
-- Never upload project files, renders or user data to external services unless explicitly requested. Do not change machine-wide PowerShell policy or system settings.
+Use the reusable standard hand supplied with this skill for whiteboard videos whenever a marker hand is requested. Do not redraw a new hand for each video or substitute a rough generated hand.
 
-## When to use
+- Artwork: assets/marker-hand.svg
+- Controller: assets/marker-hand.js
+- SVG canvas: 400 × 470 user units
+- Exact nib anchor: x=12, y=10
+- Marker axis from nib toward the hand: approximately 50.5 degrees
+- The asset has a transparent background and remains editable vector artwork.
 
-- A "scribe" / doodle explainer where a hand draws art and text onto a whiteboard.
-- Animating a sketch or logo being drawn live, line by line.
-- Handwriting that writes itself in, synced to a voiceover.
-- Turning a static illustration into a guided, stroke-by-stroke reveal.
+Copy the SVG into each standalone video project as assets/marker-hand.svg. Inline the small controller code into the project's HTML or include it as a local script. Keep the original shared asset unchanged between videos so the same hand remains the recognizable default. Only create a different hand when the user explicitly requests a different style or appearance.
 
-## Core mechanic: SVG stroke draw-on
+## Core mechanics
 
-A path "draws itself" by animating `stroke-dashoffset` from its full length down to 0 — the dash gap shrinks, exposing the stroke from start to end.
+- Each drawable line is an open SVG path with fill=none.
+- Set stroke-dasharray to the measured path length and animate stroke-dashoffset from the full length to zero.
+- Draw paths in the order a human hand would naturally create them.
+- Reveal the fill only after its outline is complete.
+- Use the shared marker-hand SVG above the drawing layer.
+- The marker's nib anchor must sit exactly on the current drawing point.
+- Use Browser Motion Core's draw-progress helper when a custom renderer needs a path progress value.
 
-```js
-const path = document.querySelector("#stroke");
-const len  = path.getTotalLength();
-path.style.strokeDasharray  = len;       // one dash as long as the whole path
-path.style.strokeDashoffset = len;       // pushed fully out of view = invisible
-path.getBoundingClientRect();            // force reflow before transitioning
-path.style.transition       = "stroke-dashoffset 1.2s linear";
-path.style.strokeDashoffset = "0";       // draws start → end
-```
+## Hand-following motion
 
-Use `pathLength="1"` on the `<path>` to normalize: then `stroke-dasharray:1; stroke-dashoffset:1` draws any path regardless of real length, and a single eased value (0→1) is the draw progress. `linear` (or a very gentle ease) reads as a steady hand; avoid `ease-in-out` on long strokes — it makes the marker lurch.
+The WhiteboardMarkerHand.position(group, path, progress, options) helper:
+- Samples the path point at the requested progress.
+- Samples a short section around that point to estimate the tangent.
+- Rotates the hand to follow the drawing direction.
+- Applies translation, rotation and scale around the exact nib anchor.
 
-## The marker hand follows the tip
+The wrapper group and the drawing path must share the same SVG coordinate system. Use the image's native dimensions unless the scene needs a different scale.
 
-The illusion lives or dies on the hand sitting at the exact point being drawn. Sample the path at the current draw progress and place the hand image there each frame; the pen-nib of the hand asset must align to the path point (offset the image so its tip, not its corner, lands on the point).
+Use the same progress value for the line and hand. Never animate them independently. Hide the hand during pen lifts and scene holds; do not slide it across blank board between strokes.
 
-```js
-const hand = document.querySelector("#hand");   // <img>/<g>, tip at its top-left "nib"
-const NIB = { x: 6, y: 4 };                      // nib offset inside the hand art
-function drawOn(path, hand, dur = 1200) {
-  const len = path.getTotalLength(), t0 = performance.now();
-  path.style.strokeDasharray = len;
-  (function frame(now) {
-    const k = Math.min(1, (now - t0) / dur);     // 0→1 progress
-    path.style.strokeDashoffset = len * (1 - k); // expose start→tip
-    const p = path.getPointAtLength(len * k);    // current tip in SVG coords
-    hand.setAttribute("transform", `translate(${p.x - NIB.x} ${p.y - NIB.y})`);
-    if (k < 1) requestAnimationFrame(frame);
-  })(t0);
-}
-```
+## Handwriting
 
-`getPointAtLength(len * k)` is the workhorse: it returns the on-path coordinate at the same progress driving `strokeDashoffset`, so the nib stays glued to the growing stroke. Lift the hand (fade out, jump to the next start) between separate strokes so it doesn't slide across blank board.
+Preferred order:
+1. Use a supplied stroke-font or existing SVG centerline letter paths when available.
+2. Draw individual glyph centerline paths in reading order.
+3. For a quick title, reveal live text with an SVG clip path and move the standard marker hand along the reveal edge.
 
-## Reveal order — the board fills up
+A conventional font outline is not a real pen stroke font. For true writing motion, each glyph needs centerline paths and a defined stroke order. Use the advanced-whiteboard-handwriting skill for this distinction and data preparation.
 
-Sequence elements the way a person would draw the scene, in narration order: each illustration and each handwriting block draws in, holds, then the next begins. Stagger strokes within one drawing; hold a beat after each element lands before moving the hand on. One drawing = one beat of the VO. Don't draw two things at once — the eye (and the single hand) can only follow one tip.
+## Procedural sketch style
 
-| Step | Mechanism |
-|---|---|
-| Draw a stroke | `stroke-dashoffset` len→0, hand at `getPointAtLength(len*k)` |
-| Multi-stroke drawing | stagger strokes; hand hops to each new stroke's start |
-| Handwriting | per-letter/word strokes drawn in reading order, hand following |
-| Hold | pause hand off-board after element completes (0.4–1.0s) |
-| Next element | move/fade hand to next start; begin its draw-on |
-| Erase / clear | wipe or reverse-draw to clear the board for the next section |
+Use Browser Motion Core's seeded roughPolylinePath helper for simple boxes, arrows, underlines and diagram connectors. Generate the rough path once before playback and reuse it at every timestamp. Do not randomize path coordinates on each frame.
 
-## Converting art to drawable paths
+Keep irregularity subtle and consistent. Hand-drawn style should feel authored, not noisy. For complex lettering, use designed stroke paths rather than random geometry.
 
-Draw-on needs **single-stroke, open paths in draw order** — not filled compound shapes.
+## Scene pacing
 
-- Author or trace line art as open strokes (Illustrator/Inkscape: outline, not fill). A filled blob has no "stroke" to animate; convert fills to a centerline stroke or draw an outline path and fill it after the outline completes.
-- Order matters: the `<path>` elements should appear in the SVG in the order a hand would draw them — animate them in document order.
-- Long continuous lines look most natural; break only where a real pen would lift.
-- For solid color regions: draw the outline stroke first, then fade/grow the fill in behind it (`opacity` or a clip-reveal) so it reads as "colored in after."
-- Handwriting: use a stroke/handwriting font, convert glyphs to paths, then draw each glyph's path in stroke order. Or fake it: mask the word and sweep a reveal left-to-right with the hand riding the mask edge.
+Tie each drawing beat to one narration line. A word or icon the narrator names should finish drawing near the spoken cue. Add a short hold after the drawing; move the hand off the board during holds.
 
-## Marker hand asset
+## Timeline and inspection
 
-A PNG/SVG of a hand holding a marker, with the nib at a known point. Measure the nib offset once (`NIB` above) and reuse it. Keep one hand asset for the whole piece for consistency. Mirror it (`scaleX(-1)`) only if you need a left hand. Add a faint shadow under the hand for depth; drop it during holds when the hand is "off."
+Use Browser Motion Core's native timeline. A Canvas/SVG renderer must be able to render a given time without relying on previous frames. Support ?t=N and inspect at least one timestamp in the middle of a stroke, not only the start and end.
 
-## Erase / wipe transitions
+Reduced-motion mode shows the fully drawn board and hides the marker hand.
 
-Between sections, clear the board so it doesn't get cluttered:
+## Output
 
-- **Wipe**: animate a `clip-path` (or a white rectangle) across the filled group to wipe it away, hand optionally "erasing."
-- **Reverse draw-on**: run `strokeDashoffset` 0→len to un-draw, hand following backward.
-- **Fade + redraw**: cross-fade the old group out and start the next group's draw-on.
+Deliver a standalone HTML file with inline SVG, CSS and JavaScript plus the standard local marker-hand asset. Capture start, mid-stroke, end and one transition with the existing Chrome helper.
 
-Keep one clear grammar (always wipe left-to-right, say) so transitions feel deliberate.
+## References
 
-## Pacing to narration
-
-Draw-on duration should track the spoken line, not a fixed timer. Estimate from VO at ~2.3 words/sec; set each drawing's total draw time to roughly the length of the line it illustrates, plus a short hold. A label that the VO names should finish drawing right as the word is spoken. Slow the hand for emphasis lines; speed minor connective strokes. Never let the hand idle on a finished board while narration continues — move it off or start the next element.
-
-## Output checklist
-
-- Every stroke is a single open path in draw order; nothing pops in fully formed.
-- The hand nib sits exactly on the draw tip throughout each stroke (no float, no lag).
-- Hand lifts cleanly between separate strokes/elements; no sliding across blank board.
-- Elements draw in narration order, one at a time; each holds before the next.
-- Handwriting draws in reading order; fills appear after their outline.
-- Erase/wipe grammar is consistent; the board never over-clutters.
-- Draw timing tracks the VO line it illustrates.
-- `prefers-reduced-motion`: show the completed board (all strokes at offset 0, hand hidden) without the drawing animation.
-
-## Deliver & verify (standalone HTML)
-
-> **Packaged helper** (`scripts/`): `& "$SkillDir\scripts\seek-shot.ps1" ".\anim.html" 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\frame-0.png" ".\frame-1.5.png" ".\frame-3.png"` tiles them for one-glance review.
-
-For a self-contained whiteboard scene (draw-on illustration, handwriting, a short scribe beat) the deliverable is **one HTML file that opens directly in a browser** — no build step, no render pipeline. A single file is the right tier for web motion; don't reach for a bundler when one file does the job. (For a full narrated scribe video with baked VO, build it as a Remotion composition and verify via `remotion still` — see explainer-video.)
-
-**Output contract:**
-- One `.html` file: SVG inline (paths in draw order, `pathLength="1"` or measured length), the hand asset inline or as a data-URI, and the draw-on driver in one inline `<script>`.
-- All drawing on **one master timeline** (GSAP `tl`, or one rAF clock) so the whole sequence has a single playhead you can seek — `strokeDashoffset` AND the hand position both driven by the same progress value.
-- Include the seek harness below so any moment can be frozen for screenshots. Freezing at `t` shows exactly how much of the path is drawn — the verification leans on this.
-
-**Seek harness — freeze an exact moment for screenshots.** `?t=N` seeks the master timeline to `N` seconds and pauses, so a screenshot lands on a still, deterministic frame mid-draw.
-
-```html
-<script>
-  // ... build your master timeline as `tl` (drawOn calls placed on it) ...
-  const t = new URLSearchParams(location.search).get("t");
-  if (t !== null) { tl.pause(); tl.seek(parseFloat(t)); }  // frozen at t seconds
-  // no ?t → plays normally
-  window.__ready = true;            // ready signal for headless wait
-  console.log("duration", tl.duration());
-</script>
-```
-
-**Verify loop — render → freeze → screenshot → check:**
-1. Open the file at moments across the timeline — start, a frame mid-draw, end:
-   `…/scribe.html?t=0`, `?t=<dur/2>`, `?t=<dur>`. Read `tl.duration()` from the console for the end time. Pick at least one `t` in the *middle of a stroke* — that is where the hand-on-tip illusion is proven or broken.
-2. Capture each frozen frame with the packaged Chrome helper:
-   ```powershell
-   & "$SkillDir\scripts\seek-shot.ps1" ".\scribe.html" 1.2
-   ```
-3. **INSPECT** each still — check **fidelity**: at a mid-stroke `t` the hand nib sits exactly on the leading tip of the drawn portion (not ahead, not behind, not floating); the path is drawn only up to the tip; at `?t=<dur>` every stroke completes cleanly with no gaps, no overshoot, no leftover dash. Check **artifacts**: hand sliding across blank board between strokes, nib offset wrong (tip floats off the line), strokes drawing out of order, fills appearing before their outline, clipped/off-canvas drawings, FOUC before fonts load.
-4. Iterate: adjust `NIB`, stroke order, durations, and re-screenshot until each frozen frame looks like a hand mid-draw.
-
-**Before you finish:**
-1. Opens standalone in a browser — no console errors, no missing CDN/assets.
-2. One master timeline; `?t=N` freezes correctly and `strokeDashoffset` + hand position share one progress value.
-3. Screenshotted at start / mid-stroke / end — hand nib on the tip throughout, strokes complete cleanly at the end, draw order correct.
-4. Hand lifts between strokes; no sliding across blank board.
-5. `prefers-reduced-motion` shows the completed board (all strokes drawn, hand hidden) without the drawing animation.
-
-For a narrated, frame-deterministic export, port the same draw-on (drive `strokeDashoffset` and the hand transform from `useCurrentFrame()/fps`) into a Remotion composition and render to MP4/GIF — see the explainer-video skill for the render-stills → encode loop.
-
-## Reference files
-
-- `references/draw-on-recipes.md` — runnable draw-on mechanics: `getTotalLength`/`getPointAtLength` hand-follows-path, GSAP `DrawSVGPlugin` and `MotionPathPlugin` variants, multi-stroke staggering, per-glyph handwriting, fill-after-outline, erase/wipe and reverse-draw transitions, and the Remotion frame-driven port.
-- `references/whiteboard-pipeline.md` — turning art into drawable single-stroke SVGs, draw-order authoring, handwriting/stroke fonts, the marker hand asset and nib calibration, pacing draw time to the VO line, and the storyboard-to-board build sequence.
+- assets/README.md — canonical asset dimensions, anchor and reuse rules.
+- examples/marker-hand-demo.html — deterministic browser demo; inspect exact positions with ?t=N.
+- references/draw-on-recipes.md — SVG dashoffset, hand following, handwriting, fills and erase transitions.
+- references/whiteboard-pipeline.md — converting artwork to strokes, draw order, nib calibration and narration pacing.
+- advanced-whiteboard-handwriting — true centerline glyph data and the outline-reveal distinction.
+- Browser Motion Core references/procedural-motion-recipes.md — seeded sketch paths and deterministic draw progress.

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="400" height="470" viewBox="0 0 400 470"
+     role="img" aria-labelledby="title desc"
+     data-nib-x="12" data-nib-y="10" data-pen-axis-deg="50.5">
+  <title id="title">Standard whiteboard marker hand</title>
+  <desc id="desc">A polished editorial vector illustration of a right hand holding a blue marker. The exact marker nib anchor is at SVG coordinate 12, 10.</desc>
+
+  <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7D8BD"/>
+      <stop offset=".55" stop-color="#E9B995"/>
+      <stop offset="1" stop-color="#D99573"/>
+    </linearGradient>
+    <linearGradient id="skinLight" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#FFE5CD"/>
+      <stop offset="1" stop-color="#EAB693"/>
+    </linearGradient>
+    <linearGradient id="skinShade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E4A986"/>
+      <stop offset="1" stop-color="#C97F63"/>
+    </linearGradient>
+    <linearGradient id="marker" x1="0" y1="0" x2="1" y2=".2">
+      <stop offset="0" stop-color="#F7FAFF"/>
+      <stop offset=".42" stop-color="#DCE8F7"/>
+      <stop offset="1" stop-color="#9FB8D8"/>
+    </linearGradient>
+    <linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5576B8"/>
+      <stop offset="1" stop-color="#29477F"/>
+    </linearGradient>
+    <filter id="softShadow" x="-25%" y="-25%" width="150%" height="160%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <g id="marker-hand-art">
+    <!-- Contact shadow: static and transparent, with no frame-dependent effect. -->
+    <path d="M156 236 C187 196 229 198 255 235 L322 340 C340 370 321 397 290 413 L247 433 L152 315 Z"
+          fill="#5A423B" opacity=".13" filter="url(#softShadow)"/>
+
+    <!-- Sleeve and cuff sit behind the wrist. -->
+    <path d="M270 347 C309 355 355 391 392 437 L351 466 C321 432 286 406 248 397 Z"
+          fill="url(#sleeve)" stroke="#3D302E" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M276 356 C302 363 326 381 346 400 L316 430 C297 412 276 396 253 388 Z"
+          fill="#A9C2E4" stroke="#3D302E" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M284 366 C303 374 319 386 332 399" fill="none"
+          stroke="#E7F0FC" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+
+    <!-- Marker barrel, behind the fingers. Nib anchor: (12, 10). -->
+    <g stroke="#35445A" stroke-linejoin="round">
+      <path d="M23 17 L38 8 L263 292 Q269 300 262 306 L249 317 Q241 323 235 315 L18 34 Q14 27 23 17 Z"
+            fill="url(#marker)" stroke-width="5"/>
+      <path d="M12 10 L29 5 L40 20 L21 37 Z" fill="#34445B" stroke-width="4"/>
+      <path d="M12 10 L22 8 L31 22 L21 29 Z" fill="#18283D" stroke="none"/>
+      <path d="M42 20 L247 284" fill="none" stroke="#FFFFFF"
+            stroke-width="4" opacity=".85" stroke-linecap="round"/>
+      <path d="M17 25 L29 13 L43 27 L27 40 Z" fill="#5D80B8" stroke-width="3"/>
+      <path d="M236 290 L257 273 L273 293 L252 311 Z" fill="#47699F" stroke-width="4"/>
+      <path d="M243 293 L262 278" fill="none" stroke="#DDE9F8"
+            stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <!-- Back of hand and wrist. -->
+    <path d="M174 173 C188 154 211 151 230 165 C247 178 255 200 267 220 L309 292 C324 317 343 341 334 365 C329 381 311 392 294 402 L263 421 C239 436 211 423 198 401 L145 310 C128 281 135 247 151 219 C158 203 165 186 174 173 Z"
+          fill="url(#skin)" stroke="#49352F" stroke-width="7" stroke-linejoin="round"/>
+
+    <!-- Soft palm shading. -->
+    <path d="M159 281 C171 300 188 331 204 357 C216 378 237 390 258 385 C276 381 296 369 311 356 C318 372 305 390 287 400 L259 416 C238 428 215 414 204 395 L153 307 C147 296 145 283 147 269 Z"
+          fill="url(#skinShade)" opacity=".42"/>
+    <path d="M180 204 C194 184 212 178 226 187 C238 195 246 214 257 234"
+          fill="none" stroke="#FFE8D4" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+
+    <!-- Index finger crossing the marker. -->
+    <path d="M164 207 C154 193 160 175 174 163 C190 149 209 154 220 169 L246 207 C257 223 253 239 239 248 C225 257 211 247 202 235 L181 211 C176 207 170 205 164 207 Z"
+          fill="url(#skinLight)" stroke="#49352F" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M177 174 C188 164 201 164 210 175 C216 182 220 192 228 202"
+          fill="none" stroke="#C98569" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+    <path d="M203 171 C212 174 219 183 225 193"
+          fill="none" stroke="#FFF0E2" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Middle finger folds over the barrel. -->
+    <path d="M194 239 C198 221 214 211 230 216 C243 220 250 235 259 250 L274 276 C282 291 275 306 261 312 C246 318 233 308 225 295 L201 264 C195 256 192 247 194 239 Z"
+          fill="url(#skinLight)" stroke="#49352F" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M215 226 C227 222 237 232 244 244"
+          fill="none" stroke="#C98569" stroke-width="4" stroke-linecap="round" opacity=".72"/>
+
+    <!-- Ring finger supports the grip. -->
+    <path d="M222 278 C229 264 245 260 258 269 C269 276 278 292 285 305 L294 323 C301 337 292 350 279 355 C265 360 252 349 246 337 L226 306 C220 297 218 287 222 278 Z"
+          fill="url(#skin)" stroke="#49352F" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M243 277 C254 276 263 287 269 299"
+          fill="none" stroke="#C98569" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+
+    <!-- Thumb presses from the left side of the marker. -->
+    <path d="M148 276 C131 268 113 259 101 244 C90 230 95 211 109 202 C123 193 139 199 152 210 L190 241 C205 253 207 270 195 282 C183 294 165 286 148 276 Z"
+          fill="url(#skinLight)" stroke="#49352F" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M108 216 C119 207 131 211 141 219 L169 241"
+          fill="none" stroke="#FFF0E2" stroke-width="5" stroke-linecap="round"/>
+    <path d="M153 270 C164 277 176 280 185 273"
+          fill="none" stroke="#C98569" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+
+    <!-- Fingertip details; restrained to remain legible at video size. -->
+    <path d="M203 183 C209 177 217 181 221 188 C225 194 225 201 219 204 C211 207 203 198 201 191 C200 188 201 185 203 183 Z"
+          fill="#F4D3BC" stroke="#C4866C" stroke-width="2.5"/>
+    <path d="M235 235 C242 231 249 238 252 245 C255 252 252 258 245 260 C237 261 231 252 231 245 C231 241 232 237 235 235 Z"
+          fill="#F4D3BC" stroke="#C4866C" stroke-width="2.5"/>
+    <path d="M258 286 C265 283 272 290 275 297 C278 304 275 310 268 311 C260 312 254 303 254 296 C254 292 255 288 258 286 Z"
+          fill="#F1CEB6" stroke="#C4866C" stroke-width="2.5"/>
+
+    <!-- Small crease marks. -->
+    <path d="M161 296 C169 306 175 319 178 330 M184 316 C193 328 201 343 205 354 M280 370 C292 365 303 357 311 348"
+          fill="none" stroke="#B8755D" stroke-width="3.5" stroke-linecap="round" opacity=".65"/>
+  </g>
+</svg>

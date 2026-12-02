@@ -1,39 +1,54 @@
 [CmdletBinding()]
 param([switch]$Json)
-$ErrorActionPreference="Stop"
-function Find-Tool{
- param([string]$Name)
- $c=Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue|Select-Object -First 1
- if($c){return [pscustomobject]@{Name=$Name;Available=$true;Path=$c.Source}}
- return [pscustomobject]@{Name=$Name;Available=$false;Path=$null}
-}
-$pf86=[Environment]::GetEnvironmentVariable("ProgramFiles(x86)")
-$candidates=@(
- (Join-Path $env:ProgramFiles "Google\Chrome\Application\chrome.exe"),
- (Join-Path $pf86 "Google\Chrome\Application\chrome.exe"),
- (Join-Path $env:LOCALAPPDATA "Google\Chrome\Application\chrome.exe"),
- (Join-Path $env:ProgramW6432 "Google\Chrome\Application\chrome.exe")
+
+$ErrorActionPreference = "Stop"
+
+$programFilesX86 = [Environment]::GetEnvironmentVariable("ProgramFiles(x86)")
+$candidates = @(
+    (Join-Path $env:ProgramFiles "Google\Chrome\Application\chrome.exe"),
+    (Join-Path $programFilesX86 "Google\Chrome\Application\chrome.exe"),
+    (Join-Path $env:LOCALAPPDATA "Google\Chrome\Application\chrome.exe"),
+    (Join-Path $env:ProgramW6432 "Google\Chrome\Application\chrome.exe")
 )
-$cmd=Get-Command "chrome.exe" -CommandType Application -ErrorAction SilentlyContinue|Select-Object -First 1
-if($cmd){$candidates+=$cmd.Source}
-$chrome=$null
-foreach($p in ($candidates|Where-Object{$_}|Select-Object -Unique)){if(Test-Path -LiteralPath $p -PathType Leaf){$chrome=(Resolve-Path -LiteralPath $p).Path;break}}
-$tools=@(
- [pscustomobject]@{Name="Google Chrome";Available=[bool]$chrome;Path=$chrome},
- (Find-Tool "node.exe"),(Find-Tool "npm.cmd"),(Find-Tool "npx.cmd"),
- (Find-Tool "ffmpeg.exe"),(Find-Tool "ffprobe.exe"),(Find-Tool "remotion.cmd"),
- (Find-Tool "manim.exe"),(Find-Tool "python.exe")
-)
-$result=[pscustomobject]@{
- OperatingSystem=[Environment]::OSVersion.VersionString
- PowerShellVersion=$PSVersionTable.PSVersion.ToString()
- PowerShellEdition=$PSVersionTable.PSEdition
- Tools=$tools
- Notes=@("Read-only diagnostics: no installation, download or update is performed.","Chrome handles local HTML screenshots; Playwright and downloaded Chromium are not required.","MP4 metadata checks require ffprobe to be installed and available on PATH.")
+
+$command = Get-Command "chrome.exe" -CommandType Application -ErrorAction SilentlyContinue |
+    Select-Object -First 1
+if ($command) { $candidates += $command.Source }
+
+$chromePath = $null
+foreach ($candidate in ($candidates | Where-Object { $_ } | Select-Object -Unique)) {
+    if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+        $chromePath = (Resolve-Path -LiteralPath $candidate).Path
+        break
+    }
 }
-if($Json){$result|ConvertTo-Json -Depth 5}else{
- Write-Host ("OS: {0}" -f $result.OperatingSystem)
- Write-Host ("PowerShell: {0} ({1})" -f $result.PowerShellVersion,$result.PowerShellEdition)
- $tools|Format-Table Name,Available,Path -AutoSize
- foreach($n in $result.Notes){Write-Host ("- {0}" -f $n)}
+
+$result = [pscustomobject]@{
+    OperatingSystem = [Environment]::OSVersion.VersionString
+    PowerShellVersion = $PSVersionTable.PSVersion.ToString()
+    PowerShellEdition = $PSVersionTable.PSEdition
+    GoogleChrome = [pscustomobject]@{
+        Available = [bool]$chromePath
+        Path = $chromePath
+    }
+    Notes = @(
+        "Read-only diagnostic. No software is installed, downloaded or updated.",
+        "Chrome is used for local HTML screenshots and browser-native visual production.",
+        "No Node.js, FFmpeg, ffprobe, Remotion, Blender or other media software is required."
+    )
+}
+
+if ($Json) {
+    $result | ConvertTo-Json -Depth 4
+}
+else {
+    Write-Host ("OS: {0}" -f $result.OperatingSystem)
+    Write-Host ("PowerShell: {0} ({1})" -f $result.PowerShellVersion, $result.PowerShellEdition)
+    if ($chromePath) {
+        Write-Host ("Google Chrome: {0}" -f $chromePath)
+    }
+    else {
+        Write-Warning "Google Chrome was not found in common installation paths or PATH."
+    }
+    foreach ($note in $result.Notes) { Write-Host ("- {0}" -f $note) }
 }

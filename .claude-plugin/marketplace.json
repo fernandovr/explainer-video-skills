@@ -1,9 +1,14 @@
 {
-  "name": "explainer-video-skills",
-  "owner": { "name": "fernandovr", "url": "https://github.com/fernandovr" },
-  "plugins": [{
-    "name": "explainer-video-skills",
-    "source": "./",
-    "description": "Motion-design skills with Windows 11 PowerShell helpers. Original skill content by iart.ai; Windows adaptation by fernandovr."
-  }]
+  "name": "visual-production-skills",
+  "owner": {
+    "name": "fernandovr",
+    "url": "https://github.com/fernandovr"
+  },
+  "plugins": [
+    {
+      "name": "visual-production-skills",
+      "source": "./",
+      "description": "Lightweight browser-native visual production skills with optional interactive Colab notebooks."
+    }
+  ]
 }

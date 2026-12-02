@@ -1,173 +1,62 @@
 ---
 name: diagram-animation
-description: This skill should be used when the user asks to "animate this diagram", "build a flowchart that reveals step by step", "animate an architecture/sequence diagram", "make a chart animate in", "grow the bars / draw the line / count up the number", "show data flowing along a connector", or "turn a static diagram into a guided reveal". Covers SVG, Framer Motion, D3, and Remotion.
-version: 0.1.0
+description: Use when the user asks to animate a diagram, flowchart, architecture map, sequence diagram, process, data chart, route or visual explanation step by step.
+version: 0.4.0
 ---
 
 # Diagram & Data Animation
 
-Make structure and data legible by revealing it over time — one idea per beat. Build progressive node/edge reveals, flowing connectors, and animated charts (bars grow, lines draw, numbers count up) for web or video.
+Make structure and data understandable by revealing one visual idea at a time. Deliver standalone HTML with inline SVG/CSS and plain JavaScript.
 
-## Windows 11 runtime and safe execution
+## Core visual order
 
-- Use Windows PowerShell 5.1 or PowerShell 7 for the packaged helper scripts.
-- Helpers live beside this skill in its own `scripts\` directory. Resolve the absolute directory containing this `SKILL.md` to `$SkillDir`; do not assume helper paths are relative to the user's active project.
-- HTML frame capture uses the user's existing Google Chrome installation in Headless mode. Do not install Playwright, Puppeteer or a separate Chromium build.
-- Contact sheets use the Windows/.NET image APIs. MP4 metadata checks call an existing `ffprobe.exe`; if it is not installed, report that limitation and do not download it.
-- Check the project for already-installed dependencies before invoking `npx`. Do not run package installation commands or download dependencies unless the user authorizes it.
-- Prefer local fonts, images and JavaScript libraries. A page that references a remote CDN can make network requests when Chrome opens it; disclose the host and obtain approval when network use has not already been authorized.
-- Never upload project files, renders or user data to external services unless explicitly requested. Do not change machine-wide PowerShell policy or system settings.
+Reveal in this order unless the story requires otherwise:
+1. Nodes or chart structure.
+2. Connections, arrows or data flow.
+3. Labels and annotations.
+4. Active state or final result.
 
-## When to use
+Highlight the active element and keep surrounding context visible but quieter. Hold each meaningful step long enough to understand.
 
-- Architecture, flow, or sequence diagrams that build step by step.
-- Animated charts: bars grow, lines draw on, numbers count up.
-- "How it works" walkthroughs and process explainers.
-- Showing data or signal flowing along connectors.
+## SVG-first implementation
 
-## Core principle: progressive disclosure
+- Draw architecture, process and sequence diagrams with SVG.
+- Keep node positions, labels and edges in explicit data arrays.
+- Use stroke-dasharray / stroke-dashoffset for connector reveals.
+- Use Browser Motion Core's draw-progress helper for custom SVG renderers.
+- Use SVG markers for arrowheads and keep marker orientation consistent.
+- Use HTML text labels when they need responsive wrapping; use SVG text when coordinates must be tied to map geometry.
+- Use seeded rough paths only for an intentional hand-drawn visual treatment.
+- Use Canvas only for effects more efficient to draw there.
+- Avoid D3, Framer Motion, animation libraries and remote charting dependencies.
 
-Never show everything at once. Reveal in this order: **nodes → edges → labels**. Highlight the active element and dim the rest (focus + context). Pace to comprehension, not flash — hold each step 0.5–1.5s so it lands. Keep a consistent visual grammar: color means meaning, and that mapping never changes mid-piece.
+## Animated charts
 
-## Quick reference
+- Bars: animate transform or height from zero to the actual value.
+- Lines: use an SVG path with measured length and stroke-dashoffset.
+- Count-ups: interpolate numeric values using the master timeline seconds.
+- Scatter plots: position points from data values; reveal labels only when useful.
+- Preserve exact data values. Never round or fabricate numbers silently.
 
-| Goal | Mechanism | Easing |
-|---|---|---|
-| Node appear | scale 0.8→1 + opacity, `transform-origin:center` | `back.out(1.5)` / `easeOut` |
-| Edge connect | `stroke-dashoffset` len→0 | `easeInOut`, 0.4–0.7s |
-| Flowing data | animate `stroke-dashoffset` looping + traveling dot | `linear`, infinite |
-| Bar grow | `scaleY` 0→1, `transform-origin:bottom` | `easeOut`, stagger 0.06s |
-| Line chart | path `stroke-dashoffset` len→0 | `easeInOut`, 0.8–1.2s |
-| Count-up | interpolate value with eased `t` | `easeOutCubic` |
-| Highlight | active full-opacity, others `opacity:.35` | 0.3s |
+## Morphing and geometry
 
-## Progressive node/edge reveal (SVG + GSAP)
+A shape morph can communicate a real state change when the source and target outlines are compatible. Use sampled SVG paths only when their direction, start point and open/closed state match. Otherwise prefer a cut, mask reveal or crossfade.
 
-```html
-<svg viewBox="0 0 400 200" id="flow">
-  <g class="node" opacity="0"><circle cx="60" cy="100" r="28" fill="#0A84FF"/></g>
-  <g class="node" opacity="0"><circle cx="200" cy="100" r="28" fill="#0A84FF"/></g>
-  <g class="node" opacity="0"><circle cx="340" cy="100" r="28" fill="#0A84FF"/></g>
-  <path class="edge" d="M88 100 H172" stroke="#888" stroke-width="3" fill="none" pathLength="1"/>
-  <path class="edge" d="M228 100 H312" stroke="#888" stroke-width="3" fill="none" pathLength="1"/>
-</svg>
-<script type="module">
-  import gsap from "https://cdn.jsdelivr.net/npm/gsap/+esm";
-  gsap.set(".edge", { strokeDasharray: 1, strokeDashoffset: 1 });
-  const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
-  tl.to(".node", { opacity: 1, scale: 1, transformOrigin: "center",
-                   duration: .45, stagger: .35, ease: "back.out(1.6)", startAt: { scale: .8 } })
-    .to(".edge", { strokeDashoffset: 0, duration: .5, stagger: .35 }, "-=0.9");
-</script>
-```
+## Timeline and seek
 
-`pathLength="1"` lets one dash value drive any edge length. Reveal nodes first, then draw edges between the now-visible nodes.
+Use Browser Motion Core's native BrowserMotionTimeline. Every moving node, connector, label and chart value must derive from one seconds-based timeline. Canvas renderers must draw from scratch at the supplied time.
 
-## Flowing connector (marching dash + traveling dot)
+Include a ?t=N seek parameter and set window.__ready = true after fonts and local images are ready. prefers-reduced-motion should show the completed diagram.
 
-```css
-.flow-line { stroke-dasharray: 8 8; animation: march 0.6s linear infinite; }
-@keyframes march { to { stroke-dashoffset: -16; } }   /* = sum of dash pattern */
-@media (prefers-reduced-motion: reduce){ .flow-line { animation: none; } }
-```
+## Output contract
 
-Traveling dot along the path (`offset-path`, no JS):
+- One standalone index.html with inline SVG, CSS and JavaScript.
+- Optional local data JSON when a dataset is large or needs to remain editable.
+- Capture start, midpoint, major reveal steps and final state with the packaged Chrome helper.
+- Use the contact-sheet helper for a quick visual overview.
+- Do not use external map, chart or diagram services unless explicitly requested.
 
-```css
-.packet { offset-path: path("M88 100 H312"); animation: travel 1.4s linear infinite; }
-@keyframes travel { to { offset-distance: 100%; } }
-```
+## Reference
 
-## Charts
-
-Bar grow (scaleY from the baseline):
-
-```css
-.bar { transform: scaleY(0); transform-origin: bottom; }
-.bar.in { transform: scaleY(1); transition: transform .6s cubic-bezier(.22,1,.36,1); }
-/* stagger via inline transition-delay per bar */
-```
-
-Line chart draw-on (the whole series path strokes in):
-
-```js
-const len = pathEl.getTotalLength();
-pathEl.style.strokeDasharray = len;
-pathEl.style.strokeDashoffset = len;
-pathEl.getBoundingClientRect();                 // force reflow
-pathEl.style.transition = "stroke-dashoffset 1s ease-in-out";
-pathEl.style.strokeDashoffset = "0";
-```
-
-Count-up with eased interpolation (rAF):
-
-```js
-function countUp(el, to, dur = 1200) {
-  const t0 = performance.now();
-  const fmt = new Intl.NumberFormat();
-  (function tick(now){
-    const k = Math.min(1, (now - t0) / dur);
-    const e = 1 - Math.pow(1 - k, 3);           // easeOutCubic
-    el.textContent = fmt.format(Math.round(to * e));
-    if (k < 1) requestAnimationFrame(tick);
-  })(t0);
-}
-```
-
-## Build-tool choice
-
-- **Inline animated SVG + GSAP/CSS**: best for bespoke diagrams and full control on the web.
-- **Framer Motion (React)**: declarative reveals via `variants` + `staggerChildren`; pairs with Visx/Recharts for charts.
-- **D3 + transitions**: data-bound charts; `.transition().duration().attr()` for grow/draw, `tween` for count-up.
-- **Mermaid / Excalidraw**: author the diagram structure fast, render to SVG, then animate the SVG.
-- **Remotion (React)**: data-driven, deterministic renders for video output and repeatable exports.
-
-## Output checklist
-
-- Reveal order is nodes → edges → labels; nothing dumps in all at once.
-- Each step holds long enough to read (0.5–1.5s).
-- Color grammar is consistent and meaningful.
-- Active element highlighted, context dimmed.
-- `prefers-reduced-motion` path shows the final composed diagram without looping motion.
-
-## Deliver & verify (standalone HTML)
-
-> **Packaged helper** (`scripts/`): `& "$SkillDir\scripts\seek-shot.ps1" ".\anim.html" 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\frame-0.png" ".\frame-1.5.png" ".\frame-3.png"` tiles them for one-glance review.
-
-For a self-contained diagram (reveal, flowing connector, animated chart) the deliverable is **one HTML file that opens directly in a browser** — no build step, no render pipeline. A single file is the right tier for web motion. (If the diagram is part of a rendered video, build it as a Remotion composition instead and verify via `remotion still` — see remotion-video.)
-
-**Output contract:**
-- One `.html` file: SVG inline; Framer Motion / D3 / anime / GSAP from CDN; the animation in one inline `<script>` (one driver).
-- A way to freeze an exact moment for screenshots, matched to how the diagram animates:
-  - GSAP / JS timeline: build one master `tl`, then `?t=N` → `tl.pause(); tl.seek(N)`.
-  - SVG SMIL: `svg.pauseAnimations(); svg.setCurrentTime(N)`.
-  - CSS keyframes: drive reveal order with `animationDelay`; freeze by pausing/seeking the equivalent JS timeline.
-
-```html
-<script>
-  // ... build your master timeline as `tl` ...
-  const t = new URLSearchParams(location.search).get("t");
-  if (t !== null) { tl.pause(); tl.seek(parseFloat(t)); }  // frozen at t seconds
-  window.__ready = true;                                    // ready signal for headless wait
-  console.log("duration", tl.duration());
-</script>
-```
-
-**Verify loop — render → freeze → screenshot → check:**
-1. Open the file at start / mid / end: `…/diagram.html?t=0`, `?t=<dur/2>`, `?t=<dur>` (read `tl.duration()` from the console).
-2. Capture each frozen frame with the packaged Chrome helper:
-   ```powershell
-   & "$SkillDir\scripts\seek-shot.ps1" ".\diagram.html" 1.2
-   ```
-3. Check **fidelity** — the step-by-step reveal appears in order (nodes → edges → labels, each step present at its frame), connectors point at the right nodes, count-ups land on the EXACT values — and **artifacts** (clipped labels, off-canvas nodes, FOUC before fonts, jank at seams).
-
-**Before you finish:**
-1. Opens standalone in a browser — no console errors, no missing CDN.
-2. One driver/master timeline; the freeze (`?t=N` / `setCurrentTime`) lands on a deterministic still.
-3. Screenshotted at start / mid / end — reveal order correct, connectors land on the right nodes, numbers exact.
-4. `prefers-reduced-motion` shows the final composed diagram without looping motion.
-5. Color grammar consistent; active element highlighted, context dimmed; nothing dumps in all at once.
-
-## Reference files
-
-- `references/diagram-and-chart-recipes.md` — fuller runnable code: staged node/edge reveal with labels, flowing-dash + traveling-dot connectors, bar/line/count-up chart recipes, sequence-diagram and architecture build patterns, and D3 / Framer Motion / Remotion implementations with easing notes.
+- references/diagram-and-chart-recipes.md — native SVG, CSS and JavaScript recipes for diagrams, connectors and charts.
+- Browser Motion Core references/procedural-motion-recipes.md — fixed-seed sketch geometry and compatible path morphs.

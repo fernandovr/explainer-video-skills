@@ -1,98 +1,117 @@
-# Explainer Video Skills - Windows Edition
+# Visual Production Skills — Browser Edition
 
-> A Windows 11-focused adaptation of the five open-source explainer and motion-design skills originally published by [iart.ai](https://github.com/iart-ai/explainer-video-skills). The original skill concepts and reference materials remain credited to the upstream project; this fork adds Windows-native helpers, packaging fixes and execution-safety guidance.
+> A lightweight, browser-first collection of Agent Skills adapted from the original open-source explainer-video skills by iart.ai. This fork focuses on standalone HTML, CSS, SVG, Canvas 2D and plain JavaScript for low-powered Windows computers.
 
 ![Explainer Video Skills showcase](./showcase.gif)
+
+## Production philosophy
+
+- The user's Windows computer needs only Google Chrome and PowerShell for the included helper scripts.
+- No video editor, 3D desktop software, GPU, Node.js runtime, npm package, build tool or local media encoder is required for visual production.
+- Animation is built with HTML, CSS, SVG, Canvas 2D and native browser APIs.
+- Browser-native recording is preferred; format support is detected at runtime.
+- Optional heavy processing runs in a manually started Google Colab notebook and is stopped when the user is finished.
+- Colab notebooks are interactive compute jobs, not HTTP APIs. This repository does not start tunnels, background servers or remote proxies.
+- Every visual effect must support deterministic time seeking. Procedural randomness is seeded and stable.
 
 ## Included skills
 
 | Skill | Purpose |
 |---|---|
-| [explainer-video](./skills/explainer-video) | Script, storyboard, animate, narrate and deliver 30-90 second explainers. |
-| [diagram-animation](./skills/diagram-animation) | Animate diagrams, flowcharts, architecture maps and charts step by step. |
-| [isometric-animation](./skills/isometric-animation) | Create isometric and 2.5D scenes, stacks and exploded diagrams. |
-| [whiteboard-animation](./skills/whiteboard-animation) | Create SVG draw-on and handwriting animation with a marker hand. |
-| [wrapped-video](./skills/wrapped-video) | Generate personalized, data-driven recap videos from one template. |
+| [browser-motion-core](./skills/browser-motion-core) | Shared browser-native timeline, deterministic seeking, procedural primitives, camera and audio cue helpers. |
+| [explainer-video](./skills/explainer-video) | Narrated explainers, product explanations and how-it-works videos. |
+| [diagram-animation](./skills/diagram-animation) | Animated diagrams, architecture maps, processes and charts. |
+| [isometric-animation](./skills/isometric-animation) | Lightweight isometric and 2.5D SVG/CSS scenes. |
+| [whiteboard-animation](./skills/whiteboard-animation) | SVG draw-on illustrations with a canonical reusable hand-and-marker SVG and nib-tracking controller. |
+| [wrapped-video](./skills/wrapped-video) | Data-driven personalized recaps using one browser template. |
+| [kinetic-typography](./skills/kinetic-typography) | Cinematic and rhythm-based animated typography. |
+| [product-ui-animation](./skills/product-ui-animation) | App, website and dashboard walkthrough animations. |
+| [brand-motion](./skills/brand-motion) | Logo reveals, branded transitions and identity motion. |
+| [lightweight-3d-motion](./skills/lightweight-3d-motion) | Pseudo-3D product scenes using CSS transforms and SVG. |
+| [map-animation](./skills/map-animation) | SVG geographic explainers, routes and location callouts. |
+| [character-animation](./skills/character-animation) | Lightweight 2D character rigs and illustrated motion. |
+| [colab-audio-narration](./skills/colab-audio-narration) | Interactive Kokoro TTS jobs in the user's Colab runtime. |
+| [motion-sound-design](./skills/motion-sound-design) | Purposeful procedural sound effects with native Web Audio. |
+| [motion-template-library](./skills/motion-template-library) | Reusable scene patterns and a curated motion template catalog. |
+| [production-director](./skills/production-director) | Concept gates, intensity arc, storyboard, pilot and quality review. |
+| [camera-motion-core](./skills/camera-motion-core) | Seek-safe camera movement, focal points, parallax and HUD separation. |
+| [creative-variety](./skills/creative-variety) | Creative variation and repetition audits for videos and series. |
+| [advanced-whiteboard-handwriting](./skills/advanced-whiteboard-handwriting) | True stroke-order handwriting and honest outline-reveal fallbacks. |
+
+## Standard whiteboard marker hand
+
+Whiteboard Animation now includes a reusable transparent SVG illustration in [skills/whiteboard-animation/assets/marker-hand.svg](./skills/whiteboard-animation/assets/marker-hand.svg), plus a small controller that keeps its nib aligned to a drawing path. New whiteboard videos use the same standard asset by default, rather than recreating a different hand for every production.
+
+The vector canvas is 400x470 units and the nib anchor is fixed at (12, 10). See the skill's assets/README.md and examples/marker-hand-demo.html for integration and preview.
+
+## Browser Motion Core assets
+
+The shared core includes small dependency-free helpers:
+
+- motion-timeline.js — master timeline and deterministic seek.
+- motion-primitives.js — text splitting, stagger order, SVG draw progress, seeded rough paths and compatible path morphs.
+- camera-motion.js — keyframed camera sampling and parallax offsets.
+- motion-audio.js — restrained procedural cues through Web Audio.
+
+These are reference helpers, not a new runtime or package. Inline only the required code into each standalone HTML deliverable.
 
 ## Install in Google Antigravity
 
-### Global installation
+Install all skills globally with the Vercel Skills CLI if npx is already available on your computer:
 
-Requires Node.js/npm for the Vercel Skills CLI. This installs all five skills globally:
+    npx skills add fernandovr/explainer-video-skills --skill "*" --agent antigravity --global
 
-```powershell
-npx skills add fernandovr/explainer-video-skills --skill "*" --agent antigravity --global
-```
+Project installation:
 
-### Project installation
+    npx skills add fernandovr/explainer-video-skills --skill "*" --agent antigravity
 
-Run from the root of your project:
+Manual installation is also possible: copy the skill folders you need into the Antigravity skill directory. Global skills use %USERPROFILE%\.gemini\config\skills\<skill-name>\; project skills use <project-root>\.agents\skills\<skill-name>\.
 
-```powershell
-npx skills add fernandovr/explainer-video-skills --skill "*" --agent antigravity
-```
+The Vercel CLI is an installation convenience only. The visual projects themselves do not require Node.js, npm or packages.
 
-Project skills are installed under `.agents\\skills\\`. Global Antigravity skills are stored under `%USERPROFILE%\\.gemini\\config\\skills\\`.
+## Local helpers
 
-### Manual installation
+| Helper | Function |
+|---|---|
+| seek-shot.ps1 | Captures a local HTML page at exact ?t=N timestamps using installed Chrome. |
+| contact-sheet.ps1 | Combines image frames into one PNG using .NET. |
+| detect-environment.ps1 | Reports Chrome and PowerShell availability. |
+| sync-skill-helpers.ps1 | Copies helpers into every skill folder that contains a SKILL.md file. |
 
-Copy only the skill folders you need into one of these locations:
+Run the local diagnostic:
 
-- Global: `%USERPROFILE%\\.gemini\\config\\skills\\<skill-name>\\`
-- Project: `<project-root>\\.agents\\skills\\<skill-name>\\`
+    .\scripts\detect-environment.ps1
 
-Each skill contains its own `SKILL.md`, references and required PowerShell helpers, so it remains functional when installed by itself.
+Synchronize packaged helpers after adding or renaming skills:
 
-## Windows-native helper scripts
+    .\scripts\sync-skill-helpers.ps1
 
-| Helper | Function | Requirement |
-|---|---|---|
-| `seek-shot.ps1` | Freeze local HTML at `?t=N` and capture PNG frames | Existing Google Chrome |
-| `contact-sheet.ps1` | Combine frames into one horizontal PNG | Built-in .NET image APIs |
-| `probe-mp4.ps1` | Inspect and assert MP4 metadata | Existing `ffprobe.exe` on PATH |
-| `detect-environment.ps1` | Report local runtime/tool availability | PowerShell |
-| `sync-skill-helpers.ps1` | Mirror canonical scripts into skill packages | PowerShell |
+## Optional Colab notebooks
 
-Run diagnostics:
+### AI narration
 
-```powershell
-.\\scripts\\detect-environment.ps1
-```
+Open [notebooks/kokoro-audio-narration.ipynb](./notebooks/kokoro-audio-narration.ipynb) in Google Colab. The skill prepares audio-job.json; the user uploads it to the notebook, runs the generation cell and downloads WAV segments plus an audio manifest.
 
-The HTML screenshot helper uses the Google Chrome installation already on your computer. It does not install Playwright, Puppeteer or Chromium. Contact-sheet generation uses .NET and does not require FFmpeg. MP4 metadata validation still needs an existing `ffprobe.exe`; if it is missing, the helper reports that requirement instead of downloading it.
+### WebM to MP4 conversion
 
-After editing a canonical helper in `scripts\\`, update the packaged copies:
+Open [notebooks/webm-to-mp4-colab.ipynb](./notebooks/webm-to-mp4-colab.ipynb) when Chrome exports WebM but MP4 is required. FFmpeg is installed only in that temporary Colab runtime.
 
-```powershell
-.\\scripts\\sync-skill-helpers.ps1
-```
+Colab managed runtimes restrict unrelated web services, file hosting and media-serving endpoints. These notebooks therefore do not expose a tunnel/API for external agents. Run jobs interactively through the notebook UI and shut the runtime down when finished. See [Google's Colab FAQ](https://research.google.com/colaboratory/faq.html?hl=pt-BR).
 
-## Safety
+## Output formats
 
-Read [SECURITY.md](./SECURITY.md) before running generated code or using external assets. Included helpers do not install software, download browser binaries, change system settings or upload project files. Some original animation examples use remote JavaScript libraries; remote assets must be disclosed and approved when network use has not already been authorized.
+- PNG/JPEG/SVG for still visuals.
+- WebM for browser-native video recording when supported.
+- MP4 only when the browser reports support or after interactive Colab conversion.
+- Keep the HTML/CSS/JS source with every important deliverable so it can be edited and rendered again.
 
-## Project layout
+## Security and dependencies
 
-```text
-.
-├── .claude-plugin/           # Retained Claude Code marketplace metadata
-├── scripts/                  # Canonical PowerShell helper scripts
-├── shared/                   # Maintainer checklists and environment conventions
-├── skills/
-│   ├── explainer-video/
-│   ├── diagram-animation/
-│   ├── isometric-animation/
-│   ├── whiteboard-animation/
-│   └── wrapped-video/
-├── SECURITY.md
-├── CHANGELOG.md
-└── LICENSE
-```
+Read [SECURITY.md](./SECURITY.md). No external library is loaded by default. No software is installed on Windows by the skills. Colab packages and model weights are installed only in the user-started remote runtime.
 
 ## Upstream and license
 
-- Original repository: [iart-ai/explainer-video-skills](https://github.com/iart-ai/explainer-video-skills)
-- This Windows adaptation: [fernandovr/explainer-video-skills](https://github.com/fernandovr/explainer-video-skills)
-- License: MIT. The original [LICENSE](./LICENSE) is preserved.
-
-Original skill content and reference materials are derived from the upstream project. Windows-specific scripts, packaging adjustments and documentation in this fork are maintained separately.
+- Original project: [iart-ai/explainer-video-skills](https://github.com/iart-ai/explainer-video-skills)
+- Windows/browser adaptation: [fernandovr/explainer-video-skills](https://github.com/fernandovr/explainer-video-skills)
+- Original MIT license preserved in [LICENSE](./LICENSE).
+- New helper code and documentation in this fork are also published under MIT unless a file states otherwise.
