@@ -46,11 +46,11 @@ try{
   $safe=$t -replace "[^0-9A-Za-z._-]","_"
   $out=Join-Path $outDir ("frame-{0}.png" -f $safe)
   if((Test-Path -LiteralPath $out) -and -not $Force){throw "Output already exists: $out. Choose another output directory or pass -Force."}
-  $uriBuilder=New-Object System.UriBuilder((New-Object System.Uri($html)))
+  $uriBuilder=[System.UriBuilder]::new([System.Uri]::new($html))
   $uriBuilder.Query="t=$([Uri]::EscapeDataString($t))"
-  $args=@("--headless","--disable-gpu","--hide-scrollbars","--force-device-scale-factor=1","--window-size=$Width,$Height","--timeout=$WaitMilliseconds","--screenshot=$out","--user-data-dir=$profile","--no-first-run","--no-default-browser-check","--disable-background-networking","--disable-component-update","--disable-sync",$uriBuilder.Uri.AbsoluteUri)
+  $chromeArgs=@("--headless","--disable-gpu","--hide-scrollbars","--force-device-scale-factor=1","--window-size=$Width,$Height","--timeout=$WaitMilliseconds","--screenshot=$out","--user-data-dir=$profile","--no-first-run","--no-default-browser-check","--disable-background-networking","--disable-component-update","--disable-sync",$uriBuilder.Uri.AbsoluteUri)
   Write-Host ("Capturing t={0}s with installed Chrome..." -f $t)
-  & $chrome @args
+  & $chrome @chromeArgs
   $code=$LASTEXITCODE
   if($code -ne 0){throw "Chrome exited with code $code at t=$t."}
   if(-not(Test-Path -LiteralPath $out -PathType Leaf)){throw "Chrome did not create screenshot: $out"}

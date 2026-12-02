@@ -16,7 +16,7 @@ if((Test-Path -LiteralPath $out) -and -not $Force){throw "Output exists: $out. C
 $parent=Split-Path -Parent $out
 if($parent -and -not(Test-Path -LiteralPath $parent -PathType Container)){New-Item -ItemType Directory -Path $parent -Force|Out-Null}
 Add-Type -AssemblyName System.Drawing
-$images=New-Object 'System.Collections.Generic.List[System.Drawing.Image]'
+$images=[System.Collections.Generic.List[System.Drawing.Image]]::new()
 $canvas=$null;$graphics=$null
 try{
  foreach($p in $inputs){$images.Add([System.Drawing.Image]::FromFile($p))}
@@ -26,7 +26,7 @@ try{
   $width+=$img.Width
  }
  if($width -gt 30000 -or $height -gt 30000){throw "Combined image dimensions are too large."}
- $canvas=New-Object System.Drawing.Bitmap($width,$height)
+ $canvas=[System.Drawing.Bitmap]::new($width,$height)
  $graphics=[System.Drawing.Graphics]::FromImage($canvas)
  $graphics.Clear([System.Drawing.Color]::Black)
  $x=0

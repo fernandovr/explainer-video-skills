@@ -11,7 +11,7 @@ Turn one message into a paced, narrated 30–90s short. Run the full pipeline: s
 ## Windows 11 runtime and safe execution
 
 - Use Windows PowerShell 5.1 or PowerShell 7 for the packaged helper scripts.
-- Helpers live beside this skill in its own `scripts\\` directory. Resolve the absolute directory containing this `SKILL.md` to `$SkillDir`; do not assume helper paths are relative to the user's active project.
+- Helpers live beside this skill in its own `scripts\` directory. Resolve the absolute directory containing this `SKILL.md` to `$SkillDir`; do not assume helper paths are relative to the user's active project.
 - HTML frame capture uses the user's existing Google Chrome installation in Headless mode. Do not install Playwright, Puppeteer or a separate Chromium build.
 - Contact sheets use the Windows/.NET image APIs. MP4 metadata checks call an existing `ffprobe.exe`; if it is not installed, report that limitation and do not download it.
 - Check the project for already-installed dependencies before invoking `npx`. Do not run package installation commands or download dependencies unless the user authorizes it.
@@ -150,7 +150,7 @@ Lock one type scale, one color grammar (color = meaning, never reassigned), and 
 
 ## Deliver & verify (rendered stills → MP4)
 
-> **Packaged helper** (`scripts/`): tile your stills with `& "$SkillDir\\scripts\\contact-sheet.ps1" ".\\sheet.png" ".\\f-hook.png" ".\\f-mid.png" ".\\f-end.png"`, then assert the encode with `& "$SkillDir\\scripts\\probe-mp4.ps1" ".\\out.mp4" 1080x1920 30`. See `the helper notes in the repository's scripts/README.md`.
+> **Packaged helper** (`scripts/`): tile your stills with `& "$SkillDir\scripts\contact-sheet.ps1" ".\sheet.png" ".\f-hook.png" ".\f-mid.png" ".\f-end.png"`, then assert the encode with `& "$SkillDir\scripts\probe-mp4.ps1" ".\out.mp4" 1080x1920 30`. See `the helper notes in the repository's scripts/README.md`.
 
 The assembled explainer is a Remotion composition — frame-deterministic, so any exact frame renders headlessly with no seek harness. Use this tier when the deliverable is an MP4/GIF that carries baked narration and burned captions; for a single web scene, deliver standalone HTML instead.
 
