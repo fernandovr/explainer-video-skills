@@ -4,27 +4,22 @@ param()
 $ErrorActionPreference = "Stop"
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $canonicalScripts = Join-Path $repositoryRoot "scripts"
+$skillsRoot = Join-Path $repositoryRoot "skills"
 
-$skillNames = @(
-    "browser-motion-core",
-    "explainer-video",
-    "diagram-animation",
-    "isometric-animation",
-    "whiteboard-animation",
-    "wrapped-video",
-    "kinetic-typography",
-    "product-ui-animation",
-    "brand-motion",
-    "lightweight-3d-motion",
-    "map-animation",
-    "character-animation",
-    "colab-audio-narration"
-)
+if (-not (Test-Path -LiteralPath $skillsRoot -PathType Container)) {
+    throw "Skills directory not found: $skillsRoot"
+}
+
+$skillDirectories = Get-ChildItem -LiteralPath $skillsRoot -Directory |
+    Where-Object {
+        Test-Path -LiteralPath (Join-Path $_.FullName "SKILL.md") -PathType Leaf
+    } |
+    Sort-Object Name
 
 $helperNames = @("seek-shot.ps1", "contact-sheet.ps1")
 
-foreach ($skillName in $skillNames) {
-    $destinationDirectory = Join-Path $repositoryRoot ("skills\{0}\scripts" -f $skillName)
+foreach ($skill in $skillDirectories) {
+    $destinationDirectory = Join-Path $skill.FullName "scripts"
     if (-not (Test-Path -LiteralPath $destinationDirectory -PathType Container)) {
         New-Item -ItemType Directory -Path $destinationDirectory -Force | Out-Null
     }
