@@ -35,7 +35,7 @@ The generator is suitable for straight edges and simple polylines. For complex l
 
 ## Shape morphing
 
-morphPathData(fromPath, toPath, progress, { samples, closed }) samples two existing SVG paths by normalized path length and interpolates equal point counts. The two paths should have compatible silhouettes, matching open/closed state, winding direction and starting region. This is not a topology solver: unrelated outlines may twist or self-intersect.
+morphPathData(fromPath, toPath, progress, { samples, closed, fromLength, toLength }) samples two existing SVG paths by normalized path length and interpolates equal point counts. Measure each path once and pass both cached lengths on every render call. The two paths should have compatible silhouettes, matching open/closed state, winding direction and starting region. This is not a topology solver: unrelated outlines may twist or self-intersect.
 
 Cache both path lengths and use the helper only when the morph has explanatory value. A cut, mask reveal or crossfade is often clearer and cheaper.
 
