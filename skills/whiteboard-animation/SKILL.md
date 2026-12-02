@@ -8,6 +8,16 @@ version: 0.1.0
 
 The VideoScribe / Doodly look: a hand draws illustrations and handwriting onto a board, stroke by stroke, while narration explains. Build it from animated SVG paths that draw themselves plus a marker hand that tracks the drawing tip, then sequence elements so the board fills up in narration order.
 
+## Windows 11 runtime and safe execution
+
+- Use Windows PowerShell 5.1 or PowerShell 7 for the packaged helper scripts.
+- Helpers live beside this skill in its own `scripts\\` directory. Resolve the absolute directory containing this `SKILL.md` to `$SkillDir`; do not assume helper paths are relative to the user's active project.
+- HTML frame capture uses the user's existing Google Chrome installation in Headless mode. Do not install Playwright, Puppeteer or a separate Chromium build.
+- Contact sheets use the Windows/.NET image APIs. MP4 metadata checks call an existing `ffprobe.exe`; if it is not installed, report that limitation and do not download it.
+- Check the project for already-installed dependencies before invoking `npx`. Do not run package installation commands or download dependencies unless the user authorizes it.
+- Prefer local fonts, images and JavaScript libraries. A page that references a remote CDN can make network requests when Chrome opens it; disclose the host and obtain approval when network use has not already been authorized.
+- Never upload project files, renders or user data to external services unless explicitly requested. Do not change machine-wide PowerShell policy or system settings.
+
 ## When to use
 
 - A "scribe" / doodle explainer where a hand draws art and text onto a whiteboard.
@@ -107,7 +117,7 @@ Draw-on duration should track the spoken line, not a fixed timer. Estimate from 
 
 ## Deliver & verify (standalone HTML)
 
-> **Packaged helper** (`scripts/`): `scripts/seek-shot.sh anim.html 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `scripts/contact-sheet.sh sheet.png frame-*.png` tiles them for one-glance review. See `scripts/README.md`.
+> **Packaged helper** (`scripts/`): `& "$SkillDir\\scripts\\seek-shot.ps1" ".\\anim.html" 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `& "$SkillDir\\scripts\\contact-sheet.ps1" ".\\sheet.png" ".\\frame-0.png" ".\\frame-1.5.png" ".\\frame-3.png"` tiles them for one-glance review. See `the helper notes in the repository's scripts/README.md`.
 
 For a self-contained whiteboard scene (draw-on illustration, handwriting, a short scribe beat) the deliverable is **one HTML file that opens directly in a browser** — no build step, no render pipeline. A single file is the right tier for web motion; don't reach for a bundler when one file does the job. (For a full narrated scribe video with baked VO, build it as a Remotion composition and verify via `remotion still` — see explainer-video.)
 
@@ -132,9 +142,9 @@ For a self-contained whiteboard scene (draw-on illustration, handwriting, a shor
 **Verify loop — render → freeze → screenshot → check:**
 1. Open the file at moments across the timeline — start, a frame mid-draw, end:
    `…/scribe.html?t=0`, `?t=<dur/2>`, `?t=<dur>`. Read `tl.duration()` from the console for the end time. Pick at least one `t` in the *middle of a stroke* — that is where the hand-on-tip illusion is proven or broken.
-2. Headless-screenshot each frozen frame:
-   ```bash
-   npx playwright screenshot --wait-for-timeout=500 "file://$PWD/scribe.html?t=1.2" frame-mid.png
+2. Capture each frozen frame with the packaged Chrome helper:
+   ```powershell
+   & "$SkillDir\scripts\seek-shot.ps1" ".\scribe.html" 1.2
    ```
 3. **INSPECT** each still — check **fidelity**: at a mid-stroke `t` the hand nib sits exactly on the leading tip of the drawn portion (not ahead, not behind, not floating); the path is drawn only up to the tip; at `?t=<dur>` every stroke completes cleanly with no gaps, no overshoot, no leftover dash. Check **artifacts**: hand sliding across blank board between strokes, nib offset wrong (tip floats off the line), strokes drawing out of order, fills appearing before their outline, clipped/off-canvas drawings, FOUC before fonts load.
 4. Iterate: adjust `NIB`, stroke order, durations, and re-screenshot until each frozen frame looks like a hand mid-draw.

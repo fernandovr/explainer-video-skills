@@ -8,6 +8,16 @@ version: 0.1.0
 
 Isometric scenes give explainers, UI walkthroughs, and infographics a built, dimensional feel without true perspective: equal-foreshortened axes, stacked Z layers, extruded blocks, exploded diagrams. The look is geometric and deliberate — depth comes from consistent axes and per-face shading, motion from revealing structure one layer at a time.
 
+## Windows 11 runtime and safe execution
+
+- Use Windows PowerShell 5.1 or PowerShell 7 for the packaged helper scripts.
+- Helpers live beside this skill in its own `scripts\\` directory. Resolve the absolute directory containing this `SKILL.md` to `$SkillDir`; do not assume helper paths are relative to the user's active project.
+- HTML frame capture uses the user's existing Google Chrome installation in Headless mode. Do not install Playwright, Puppeteer or a separate Chromium build.
+- Contact sheets use the Windows/.NET image APIs. MP4 metadata checks call an existing `ffprobe.exe`; if it is not installed, report that limitation and do not download it.
+- Check the project for already-installed dependencies before invoking `npx`. Do not run package installation commands or download dependencies unless the user authorizes it.
+- Prefer local fonts, images and JavaScript libraries. A page that references a remote CDN can make network requests when Chrome opens it; disclose the host and obtain approval when network use has not already been authorized.
+- Never upload project files, renders or user data to external services unless explicitly requested. Do not change machine-wide PowerShell policy or system settings.
+
 ## When to use
 
 - 2.5D scenes for explainers, product UI, or "how it works" infographics.
@@ -129,7 +139,7 @@ Equal `position` components give the 30° iso view; `OrthographicCamera` keeps f
 
 ## Deliver & verify (standalone HTML)
 
-> **Packaged helper** (`scripts/`): `scripts/seek-shot.sh anim.html 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `scripts/contact-sheet.sh sheet.png frame-*.png` tiles them for one-glance review. See `scripts/README.md`.
+> **Packaged helper** (`scripts/`): `& "$SkillDir\\scripts\\seek-shot.ps1" ".\\anim.html" 0 1.5 3` freezes the `?t=N` harness and screenshots each moment; `& "$SkillDir\\scripts\\contact-sheet.ps1" ".\\sheet.png" ".\\frame-0.png" ".\\frame-1.5.png" ".\\frame-3.png"` tiles them for one-glance review. See `the helper notes in the repository's scripts/README.md`.
 
 For a self-contained iso scene (stack build, exploded diagram, drifting infographic) the deliverable is **one HTML file that opens directly in a browser** — no build step, no framework, no render pipeline. A single file is the right tier for web motion; reach for a bundler only when one file genuinely can't carry it. (If the scene is part of a rendered video, build it as a Remotion composition and verify with `remotion still` instead.)
 
@@ -155,9 +165,9 @@ For a Three.js scene with no GSAP timeline, drive the build from a single `clock
 **Verify loop — render → freeze → screenshot → check:**
 1. Open the file at three moments — start, mid, end:
    `…/iso.html?t=0`, `?t=<dur/2>`, `?t=<dur>` (read `tl.duration()` from the console).
-2. Headless-screenshot each frozen frame:
-   ```bash
-   npx playwright screenshot --wait-for-timeout=500 "file://$PWD/iso.html?t=1.2" frame-mid.png
+2. Capture each frozen frame with the packaged Chrome helper:
+   ```powershell
+   & "$SkillDir\scripts\seek-shot.ps1" ".\iso.html" 1.2
    ```
 3. **INSPECT the projection, not just "did it animate":**
    - **Axes** — ground lines run at the intended angle (±30° true-iso / ~26.57° dimetric); verticals stay vertical; nothing is foreshortened like perspective.
