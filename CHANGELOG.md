@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 - Standard reusable whiteboard hand
+
+- Added a polished transparent SVG hand-and-marker illustration as the canonical whiteboard hand.
+- Fixed its vector canvas at 400x470 units with an explicit marker-nib anchor at (12, 10).
+- Added a lightweight controller that attaches the nib to SVG paths and rotates the hand along each path's tangent.
+- Added reverse-stroke direction support and documentation for consistent use across videos.
+- Updated Whiteboard Animation and Advanced Whiteboard Handwriting to reuse the same asset by default.
+- Added asset documentation and a browser demo with deterministic ?t=N seeking.
+- Kept the illustration and controller as plain local SVG/JavaScript files; no runtime or package dependency was added.
+
 ## 0.4.0 - Expanded browser-native motion system
 
 - Added six focused skills: motion sound design, motion template library, production director, camera motion core, creative variety and advanced whiteboard handwriting.
